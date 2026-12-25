@@ -1,17 +1,51 @@
-//! Başka araçlardan çevrilen koleksiyonun kaydedilmesi.
+//! Koleksiyonun içe ve dışa aktarılması.
 
 use std::collections::HashMap;
 
 use client_core::environment::VariableRecord;
-use client_core::import::{ImportSummary, Imported, ImportedFolder};
+use client_core::import::{ImportSummary, Imported, apilet};
 use client_core::library::Placement;
 
-use crate::backup::{FolderBackup, RequestBackup, import_level, prepare_levels};
-use crate::library::{insert_collection, new_id};
+use crate::backup::{export_level, import_level, prepare_levels};
+use crate::library::{collect, insert_collection, new_id};
 use crate::variables::{Content, insert_variable};
 use crate::{Database, StorageError};
 
+/// Paylaşılmaya hazır koleksiyon dosyası.
+pub struct CollectionFile {
+    pub name: String,
+    pub text: String,
+}
+
 impl Database {
+    /// Koleksiyonu sırsız JSON olarak verir. Kaydedilmemiş sekme değişiklikleri katılmaz.
+    pub fn export_collection(
+        &self,
+        workspace_id: &str,
+        id: &str,
+    ) -> Result<CollectionFile, StorageError> {
+        let tree = self.tree(workspace_id)?;
+        let collection = tree.collections.iter().find(|item| item.id == id);
+        let name = &collection.ok_or(StorageError::NotFound)?.name;
+        let mut specs = self.workspace_specs(workspace_id)?;
+        let root = export_level(&tree, &mut specs, name, id, None)?;
+        let with_secrets = self.read(|connection| {
+            collect(
+                connection,
+                "SELECT name FROM requests WHERE collection_id = ?1
+                 AND spec_json ->> 'secret_id' IS NOT NULL ORDER BY name, id",
+                [id],
+                |row| row.get(0),
+            )
+        })?;
+        let variables = self.variable_set(workspace_id)?;
+        Ok(CollectionFile {
+            name: apilet::file_name(name),
+            text: apilet::format(root, &with_secrets, &variables)
+                .map_err(|error| StorageError::InvalidSpec(error.to_string()))?,
+        })
+    }
+
     /// Koleksiyonu ve değişkenlerini workspace'e ekler; var olan hiçbir kaydı değiştirmez.
     pub fn import_collection(
         &self,
@@ -33,7 +67,7 @@ impl Database {
             .into_iter()
             .map(|record| Ok((Content::new(self.vault(), &record)?, record)))
             .collect::<Result<Vec<_>, StorageError>>()?;
-        let levels = prepare_levels(vec![to_level(imported.root)], self.vault())?;
+        let levels = prepare_levels(vec![imported.root], self.vault())?;
         let workspace_id = workspace_id.to_owned();
         self.write(move |connection| {
             let transaction = connection.transaction()?;
@@ -111,19 +145,4 @@ fn settle_names(imported: &mut Imported, existing: &[VariableRecord]) -> Vec<Var
             enabled: true,
         })
         .collect()
-}
-
-fn to_level(folder: ImportedFolder) -> FolderBackup {
-    FolderBackup {
-        name: folder.name,
-        folders: folder.folders.into_iter().map(to_level).collect(),
-        requests: folder
-            .requests
-            .into_iter()
-            .map(|request| RequestBackup {
-                name: request.name,
-                spec: request.spec,
-            })
-            .collect(),
-    }
 }

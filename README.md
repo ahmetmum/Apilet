@@ -11,7 +11,7 @@
 
 ![Apilet: koleksiyonlar, ortam seçici, istek ve yanıt](docs/ekran.jpg)
 
-<sub>0.5.0 arayüzü, örnek veriyle.</sub>
+<sub>0.5 arayüzü, örnek veriyle.</sub>
 
 ## Neden Apilet?
 
@@ -27,8 +27,8 @@
 | Kimlik doğrulama | Basic, Bearer, API key, Kerberos |
 | Düzen | Workspace, koleksiyon, klasör, sekme, geçmiş, `Ctrl+K` ile arama |
 | Değişkenler | `{{degisken}}`, renkli ortamlar, global ve workspace katmanları, gizli değişken |
-| İçe aktarma | OpenAPI 3.x, Swagger 2.0 (JSON), Postman Collection v2.1, cURL |
-| Dışa aktarma | cURL komutu, sırsız JSON yedek |
+| İçe aktarma | Apilet koleksiyonu, OpenAPI 3.x, Swagger 2.0 (JSON), Postman Collection v2.1, cURL |
+| Dışa aktarma | Tek koleksiyon, cURL komutu, bütün veriler için JSON yedek; sırlar yazılmaz |
 | İnceleme | Her adımın header'larını ve sürelerini gösteren, sırları maskeleyen konsol |
 
 ## Kaynaktan derleme
@@ -80,3 +80,12 @@ Teknolojiler: Rust, Tauri 2, Reqwest, SQLite, React, TypeScript, Tailwind, CodeM
 - Kerberos'un gerçek bir etki alanı servisine karşı denemesi sürüyor.
 - NTLM bilerek desteklenmez; sunucu isterse açık hata gösterilir.
 - WebView2'nin kendisi açılışta Microsoft adreslerine bağlanabiliyor. Ayrıntısı [ROADMAP.md](ROADMAP.md#bilinen-istisna-webview2-bağlantısı) içindedir.
+
+## Belgeler
+
+- [Wiki](https://github.com/ahmetmum/Apilet/wiki): kullanım sayfaları
+- [Teknik kılavuz](docs/kilavuz.html): mimari, topoloji, kurulum ve kullanım; Türkçe ve İngilizce. Dosyayı indirip tarayıcıda açın.
+
+## Lisans
+
+[MIT](LICENSE)

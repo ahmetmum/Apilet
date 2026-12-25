@@ -88,6 +88,10 @@ export const deleteWorkspace = (id: string) => invoke<void>("delete_workspace", 
 export const exportBackup = () => invoke<boolean>("export_backup");
 export const importBackup = () => invoke<string | null>("import_backup");
 
+/** Koleksiyonu sırsız olarak dosyaya yazar; vazgeçilirse `false` döner. */
+export const exportCollection = (workspaceId: string, id: string) =>
+  invoke<boolean>("export_collection", { workspaceId, id });
+
 /** Dosya seçtirir; vazgeçilirse `null` döner. */
 export const importFile = (workspaceId: string) =>
   invoke<ImportSummary | null>("import_file", { workspaceId });

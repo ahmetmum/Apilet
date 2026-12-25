@@ -5,6 +5,7 @@
 use std::collections::HashMap;
 
 use client_core::environment::VariableRecord;
+use client_core::import::{ImportedFolder, ImportedRequest};
 use client_core::library::{Placement, Tree};
 use client_core::request::RequestSpec;
 use client_core::secrets::take_secrets;
@@ -59,21 +60,7 @@ struct WorkspaceBackup {
     environment: Option<String>,
     #[serde(default)]
     variables: Vec<VariableBackup>,
-    collections: Vec<FolderBackup>,
-}
-
-/// Koleksiyon ve klasör aynı biçimdedir.
-#[derive(Serialize, Deserialize)]
-pub(crate) struct FolderBackup {
-    pub name: String,
-    pub folders: Vec<FolderBackup>,
-    pub requests: Vec<RequestBackup>,
-}
-
-#[derive(Serialize, Deserialize)]
-pub(crate) struct RequestBackup {
-    pub name: String,
-    pub spec: RequestSpec,
+    collections: Vec<ImportedFolder>,
 }
 
 impl Database {
@@ -232,7 +219,7 @@ impl Database {
     }
 
     /// İsteklerin sırsız hallerini kimlikleriyle okur.
-    fn workspace_specs(
+    pub(crate) fn workspace_specs(
         &self,
         workspace_id: &str,
     ) -> Result<HashMap<String, RequestSpec>, StorageError> {
@@ -318,13 +305,13 @@ fn find_environment<'a>(
     .transpose()
 }
 
-fn export_level(
+pub(crate) fn export_level(
     tree: &Tree,
     specs: &mut HashMap<String, RequestSpec>,
     name: &str,
     collection_id: &str,
     parent: Option<&str>,
-) -> Result<FolderBackup, StorageError> {
+) -> Result<ImportedFolder, StorageError> {
     let mut folders = Vec::new();
     for folder in &tree.folders {
         if folder.collection_id == collection_id && folder.parent_id.as_deref() == parent {
@@ -343,13 +330,13 @@ fn export_level(
         .filter(|item| item.collection_id == collection_id && item.folder_id.as_deref() == parent)
         // Ağaç okunduktan sonra silinen istek atlanır.
         .filter_map(|item| {
-            Some(RequestBackup {
+            Some(ImportedRequest {
                 name: item.name.clone(),
                 spec: specs.remove(&item.id)?,
             })
         })
         .collect();
-    Ok(FolderBackup {
+    Ok(ImportedFolder {
         name: name.to_owned(),
         folders,
         requests,
@@ -363,7 +350,7 @@ pub(crate) struct PreparedLevel {
 }
 
 pub(crate) fn prepare_levels(
-    levels: Vec<FolderBackup>,
+    levels: Vec<ImportedFolder>,
     vault: &crate::vault::Vault,
 ) -> Result<Vec<PreparedLevel>, StorageError> {
     levels

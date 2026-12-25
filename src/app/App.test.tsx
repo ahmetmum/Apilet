@@ -396,3 +396,17 @@ test("yapıştırılan cURL isteğe çevrilir, istek cURL olarak kopyalanır", a
   await user.click(screen.getByRole("button", { name: "Kopyala" }));
   await waitFor(async () => expect(await navigator.clipboard.readText()).toBe("curl acik"));
 });
+
+test("koleksiyon menüden dışa aktarılır, klasörde seçenek yoktur", async () => {
+  const folders = [{ id: "f", collection_id: "k", parent_id: null, name: "Alt" }];
+  handlers.open_workspace = () => ({ workspace, environment_id: null, tree: { ...tree, folders }, tabs: [] });
+  handlers.export_collection = () => true;
+  render(<App />);
+  await userEvent.click(await screen.findByRole("button", { name: "Alt işlemleri" }));
+  expect(await screen.findByRole("menuitem", { name: "Klasör ekle…" })).toBeVisible();
+  expect(screen.queryByRole("menuitem", { name: "Dışa aktar…" })).toBeNull();
+  await userEvent.keyboard("{Escape}");
+  await userEvent.click(screen.getByRole("button", { name: "Servisler işlemleri" }));
+  await userEvent.click(await screen.findByRole("menuitem", { name: "Dışa aktar…" }));
+  expect(calls("export_collection")).toEqual([{ workspaceId: "w", id: "k" }]);
+});

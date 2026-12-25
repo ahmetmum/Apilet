@@ -2,7 +2,8 @@ mod support;
 
 use client_core::environment::VariableRecord;
 use client_core::import::parse;
-use client_core::request::{Auth, Field};
+use client_core::library::Placement;
+use client_core::request::{Auth, Field, RequestSpec};
 use client_core::template::resolve_spec;
 use support::open;
 use url::Url;
@@ -95,4 +96,55 @@ fn relative_server_is_completed_from_the_source() {
     database.import_collection(&workspace, imported).unwrap();
     let set = database.variable_set(&workspace).unwrap();
     assert_eq!(set.resolve("{{baseUrl}}").unwrap(), "https://ic:8443/api");
+}
+
+#[test]
+fn exported_collection_opens_in_another_database_without_secrets() {
+    let folder = tempfile::tempdir().unwrap();
+    let source = open(&folder.path().join("a.db")).unwrap();
+    let workspace = source.active_workspace().unwrap();
+    source
+        .import_collection(&workspace, parse(SWAGGER, None).unwrap())
+        .unwrap();
+    let mut spec = RequestSpec::new("GET", "{{baseUrl}}/b".into());
+    spec.auth = Auth::Bearer {
+        token: SECRET.into(),
+    };
+    let first = source.tree(&workspace).unwrap().collections[0].id.clone();
+    let place = Placement {
+        collection_id: first.clone(),
+        folder_id: None,
+    };
+    source.create_request(&place, "Tokenli", spec).unwrap();
+    // Başka koleksiyon dosyaya girmez.
+    source.create_collection(&workspace, "Diğer").unwrap();
+
+    let file = source.export_collection(&workspace, &first).unwrap();
+    assert_eq!(file.name, "Servis.apilet.json");
+    assert!(!file.text.contains(SECRET) && !file.text.contains("Diğer"));
+
+    let target = open(&folder.path().join("b.db")).unwrap();
+    let workspace = target.active_workspace().unwrap();
+    let summary = target
+        .import_collection(&workspace, parse(&file.text, None).unwrap())
+        .unwrap();
+    assert_eq!(
+        (summary.name.as_str(), summary.request_count),
+        ("Servis", 2)
+    );
+    assert!(
+        summary
+            .notes
+            .iter()
+            .any(|note| note.starts_with("Tokenli:"))
+    );
+    assert_eq!(summary.variables, ["baseUrl", "password", "username"]);
+    let tree = target.tree(&workspace).unwrap();
+    assert_eq!(
+        (tree.collections.len(), tree.folders[0].name.as_str()),
+        (1, "T")
+    );
+    let set = target.variable_set(&workspace).unwrap();
+    assert_eq!(set.resolve("{{baseUrl}}").unwrap(), "http://h");
+    assert!(set.resolve("{{password}}").is_err());
 }

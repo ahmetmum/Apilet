@@ -14,6 +14,7 @@ fn main() {
         "pick_file",
         "import_file",
         "import_url",
+        "export_collection",
         "parse_curl",
         "format_curl",
         "open_workspace",

@@ -62,6 +62,35 @@ pub async fn import_url(
     store(&state, workspace_id, imported).await
 }
 
+/// Koleksiyonu seçilen dosyaya yazar; vazgeçilirse `false` döner.
+#[tauri::command]
+pub async fn export_collection(
+    window: WebviewWindow,
+    state: State<'_, AppState>,
+    workspace_id: String,
+    id: String,
+) -> Result<bool, AppError> {
+    let exported = with_database(&state, move |database| {
+        database.export_collection(&workspace_id, &id)
+    })
+    .await?;
+    let Some(file) = rfd::AsyncFileDialog::new()
+        .set_parent(&window)
+        .add_filter("JSON", &["json"])
+        .set_file_name(&exported.name)
+        .save_file()
+        .await
+    else {
+        return Ok(false);
+    };
+    blocking(move || {
+        std::fs::write(file.path(), exported.text)
+            .map_err(|error| AppError::new(ErrorCode::Import, format!("Dosya yazılamadı: {error}")))
+    })
+    .await?;
+    Ok(true)
+}
+
 async fn store(
     state: &AppState,
     workspace_id: String,

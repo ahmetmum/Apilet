@@ -285,6 +285,7 @@ penceresinde henüz denenmedi.
 - [x] cURL yapıştırma ve cURL olarak kopyalama
 - [x] Postman Collection v2.1
 - [x] `Ctrl+K` ile arama
+- [x] Tek koleksiyonu sırsız dosyaya aktarma ve geri alma (2026-12-25, istek üzerine eklendi)
 
 **Kabul:**
 - Gerçek bir iç servisin `swagger.json` dosyasından çalışan koleksiyon oluşuyor.
@@ -298,6 +299,8 @@ uygulama penceresinde denenmedi, Faz 5 bellek ve açılış ölçümü yapılmad
 - Yalnızca JSON okunur; YAML ve HTML için açık hata verilir. Yeni bağımlılık eklenmedi.
 - Aktarılamayan her şey (script, desteklenmeyen kimlik doğrulama, dış `$ref`, açıklama)
   içe aktarma sonunda listelenir. Dış `$ref` adresleri kendiliğinden okunmaz.
+- Koleksiyon dosyası (`apilet-collection`, sürüm 1) kullanılan değişkenlerin seçili ortamdaki
+  değerlerini taşır. Sırlar ve bilgisayardaki dosya yolları yazılmaz, içe aktarırken bildirilir.
 - Sunucu adresi `baseUrl` değişkenine yazılır. Var olan değişkenler değişmez; ad başka
   değerle kullanılıyorsa `baseUrl2` gibi yeni ad verilir.
 - Örneği olmayan yol parametresi `{{id}}` olarak kalır; değeri girilmeden istek gitmez.

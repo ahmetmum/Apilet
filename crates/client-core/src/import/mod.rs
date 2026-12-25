@@ -1,12 +1,13 @@
 //! Başka biçimlerden içe aktarma. Aktarılamayan her şey `notes` içinde bildirilir.
 
+pub mod apilet;
 pub mod curl;
 mod openapi;
 mod postman;
 
 use std::collections::HashMap;
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use ts_rs::TS;
 use url::Url;
@@ -22,18 +23,21 @@ pub struct Imported {
     pub notes: Vec<String>,
 }
 
-#[derive(Default)]
+/// Koleksiyon ve klasör aynı biçimdedir. Yedek ve koleksiyon dosyasında da böyle yazılır.
+#[derive(Default, Serialize, Deserialize)]
 pub struct ImportedFolder {
     pub name: String,
     pub folders: Vec<ImportedFolder>,
     pub requests: Vec<ImportedRequest>,
 }
 
+#[derive(Serialize, Deserialize)]
 pub struct ImportedRequest {
     pub name: String,
     pub spec: RequestSpec,
 }
 
+#[derive(Serialize, Deserialize)]
 pub struct ImportedVariable {
     pub key: String,
     /// Gizli değişkende boşsa, değeri girilene kadar istek gönderilmez.
@@ -63,8 +67,16 @@ pub enum ImportError {
         "Bu bir HTML sayfası; Swagger arayüzünün değil, swagger.json dosyasının adresini verin"
     )]
     Html,
-    #[error("Biçim tanınmadı; OpenAPI 3.x, Swagger 2.0 veya Postman Collection v2.1 olmalı")]
+    #[error(
+        "Biçim tanınmadı; Apilet koleksiyonu, OpenAPI 3.x, Swagger 2.0 veya Postman Collection v2.1 olmalı"
+    )]
     Unknown,
+    #[error("Apilet koleksiyon dosyası geçersiz: {0}")]
+    Apilet(String),
+    #[error("Bu dosya daha yeni bir Apilet sürümüyle oluşturulmuş")]
+    Newer,
+    #[error("Bu bir yedek dosyası; workspace menüsündeki \"Yedekten yükle…\" ile açın")]
+    Backup,
     #[error("Geçersiz cURL komutu: {0}")]
     Curl(&'static str),
 }
@@ -98,6 +110,11 @@ pub fn parse(text: &str, source: Option<&Url>) -> Result<Imported, ImportError> 
         let schema = value["info"]["schema"].as_str().unwrap_or_default();
         schema.contains("/collection/v2.")
     };
+    match root["format"].as_str() {
+        Some(apilet::FORMAT) => return apilet::parse(text),
+        Some("apilet-backup") => return Err(ImportError::Backup),
+        _ => {}
+    }
     if root["openapi"]
         .as_str()
         .is_some_and(|v| v.starts_with("3."))
@@ -134,17 +151,17 @@ impl Imported {
             variable.value = rename_references(&variable.value, names);
         }
         self.root
-            .each_spec(&mut |spec| rename_spec_references(spec, names));
+            .each_request(&mut |request| rename_spec_references(&mut request.spec, names));
     }
 }
 
 impl ImportedFolder {
-    fn each_spec(&mut self, visit: &mut impl FnMut(&mut RequestSpec)) {
+    fn each_request(&mut self, visit: &mut impl FnMut(&mut ImportedRequest)) {
         for request in &mut self.requests {
-            visit(&mut request.spec);
+            visit(request);
         }
         for folder in &mut self.folders {
-            folder.each_spec(visit);
+            folder.each_request(visit);
         }
     }
 }

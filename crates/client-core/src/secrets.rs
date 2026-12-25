@@ -75,7 +75,7 @@ pub fn mask_spec(spec: &mut RequestSpec, redactor: &Redactor) {
 }
 
 /// Değer yalnızca `{{degisken}}` başvurularından ve en çok bir şema adından mı oluşuyor?
-fn is_only_reference(value: &str) -> bool {
+pub(crate) fn is_only_reference(value: &str) -> bool {
     let mut literal = String::new();
     let mut rest = value;
     let mut found = false;
@@ -200,7 +200,7 @@ fn slot(name: &str) -> Slot {
 /// URL'deki `kullanici:parola@` kısmını atar, sır taşıyan sorgu değerlerini `replacement` yapar.
 ///
 /// Kullanıcının yazdığı metin üzerinde çalışır; URL henüz geçerli olmak zorunda değildir.
-fn strip_url(text: &str, replacement: &str) -> String {
+pub(crate) fn strip_url(text: &str, replacement: &str) -> String {
     let keep_references = replacement.is_empty();
     let start = text.find("://").map_or(0, |at| at + 3);
     let end = text[start..]

@@ -7,7 +7,7 @@ import { useConsole } from "../console/store";
 import { useEnvironments } from "../environments/store";
 import { useLibrary } from "./store";
 
-/** OpenAPI, Swagger ve Postman belgelerini açık workspace'e ekler. */
+/** Apilet koleksiyonu, OpenAPI, Swagger ve Postman belgelerini açık workspace'e ekler. */
 export function ImportDialog({ workspaceId, onClose }: { workspaceId: string; onClose: () => void }) {
   const [url, setUrl] = useState("");
   const [verifyTls, setVerifyTls] = useState(true);
@@ -56,7 +56,7 @@ export function ImportDialog({ workspaceId, onClose }: { workspaceId: string; on
       onConfirm={fromUrl}
       onCancel={cancel}
     >
-      <p className="text-muted">OpenAPI 3.x, Swagger 2.0 (JSON) veya Postman Collection v2.1</p>
+      <p className="text-muted">Apilet koleksiyonu, OpenAPI 3.x, Swagger 2.0 (JSON) veya Postman Collection v2.1</p>
       <button
         type="button"
         className="button justify-center"

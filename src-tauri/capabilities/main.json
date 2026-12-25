@@ -18,6 +18,7 @@
     "allow-pick-file",
     "allow-import-file",
     "allow-import-url",
+    "allow-export-collection",
     "allow-parse-curl",
     "allow-format-curl",
     "allow-open-workspace",

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-export-collection"
+description = "Enables the export_collection command without any pre-configured scope."
+commands.allow = ["export_collection"]
+
+[[permission]]
+identifier = "deny-export-collection"
+description = "Denies the export_collection command without any pre-configured scope."
+commands.deny = ["export_collection"]

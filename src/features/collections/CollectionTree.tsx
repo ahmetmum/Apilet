@@ -5,6 +5,7 @@ import {
   createFolder,
   createRequest,
   deleteNode,
+  exportCollection,
   moveCollection,
   moveNode,
   type NodeRef,
@@ -171,6 +172,14 @@ export function CollectionTree() {
           [
             { label: "İstek ekle…", onSelect: () => void addRequest(inside) },
             { label: "Klasör ekle…", onSelect: () => void addFolder(inside) },
+            ...(node.kind === "collection"
+              ? [
+                  {
+                    label: "Dışa aktar…",
+                    onSelect: () => void attempt(() => exportCollection(current.id, node.id)),
+                  },
+                ]
+              : []),
           ],
         )}
         {open && level(inside, depth + 1)}

@@ -461,9 +461,9 @@ impl Converter {
         for variable in &imported.variables {
             used.extend(references(&variable.value));
         }
-        imported
-            .root
-            .each_spec(&mut |spec| used.extend(crate::template::spec_references(spec)));
+        imported.root.each_request(&mut |request| {
+            used.extend(crate::template::spec_references(&mut request.spec))
+        });
         used.sort();
         used.dedup();
         let mut names = HashMap::new();
