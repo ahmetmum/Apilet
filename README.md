@@ -13,7 +13,7 @@
 
 ![Apilet: koleksiyonlar, ortam seçici, istek ve yanıt](docs/ekran.jpg)
 
-<sub>Örnek veriyle. Arayüz Türkçe ve İngilizcedir; dil, üst çubuktan seçilir. 0.5.1 paketi yalnızca Türkçedir, dil seçimi sonraki sürümdedir.</sub>
+<sub>Örnek veriyle. Arayüz Türkçe ve İngilizcedir; dil, üst çubuktan seçilir.</sub>
 
 ## Neden Apilet?
 
@@ -36,9 +36,9 @@
 
 ## İndirme
 
-[Apilet 0.5.1 kurulum dosyası](https://github.com/ahmetmum/Apilet/releases/download/v0.5.1/Apilet_0.5.1_x64-setup.exe) (Windows 64 bit, yaklaşık 290 MB)
+[Apilet 0.6.0 kurulum dosyası](https://github.com/ahmetmum/Apilet/releases/download/v0.6.0/Apilet_0.6.0_x64-setup.exe) (Windows 64 bit, yaklaşık 290 MB)
 
-Paket imzalı değildir; Windows SmartScreen uyarı gösterebilir. SHA-256 değeri ve sürüm notları [Releases](https://github.com/ahmetmum/Apilet/releases/tag/v0.5.1) sayfasındadır.
+Paket imzalı değildir; Windows SmartScreen uyarı gösterebilir. SHA-256 değeri ve sürüm notları [Releases](https://github.com/ahmetmum/Apilet/releases/tag/v0.6.0) sayfasındadır.
 
 ## Kaynaktan derleme
 

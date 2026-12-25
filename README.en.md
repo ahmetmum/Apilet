@@ -13,7 +13,7 @@
 
 ![Apilet: collections, environment picker, request and response](docs/ekran-en.jpg)
 
-<sub>Shown with sample data. The interface is in English and Turkish; choose the language in the top bar. The 0.5.1 package is Turkish only; the language choice comes with the next release.</sub>
+<sub>Shown with sample data. The interface is in English and Turkish; choose the language in the top bar.</sub>
 
 ## Why Apilet?
 
@@ -36,9 +36,9 @@
 
 ## Download
 
-[Apilet 0.5.1 installer](https://github.com/ahmetmum/Apilet/releases/download/v0.5.1/Apilet_0.5.1_x64-setup.exe) (64-bit Windows, about 290 MB)
+[Apilet 0.6.0 installer](https://github.com/ahmetmum/Apilet/releases/download/v0.6.0/Apilet_0.6.0_x64-setup.exe) (64-bit Windows, about 290 MB)
 
-The package is not signed, so Windows SmartScreen may show a warning. The SHA-256 hash and release notes are on the [Releases](https://github.com/ahmetmum/Apilet/releases/tag/v0.5.1) page.
+The package is not signed, so Windows SmartScreen may show a warning. The SHA-256 hash and release notes are on the [Releases](https://github.com/ahmetmum/Apilet/releases/tag/v0.6.0) page.
 
 ## Building from source
 
