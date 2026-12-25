@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Apilet 0.6.0 Teknik Kılavuz</title>
+<title>Apilet 0.6.1 Teknik Kılavuz</title>
 <style>
 :root{color-scheme:light dark;--page:light-dark(#fff,#14181f);--panel:light-dark(#f3f6fa,#1b212b);--line:light-dark(#d5dce6,#333d4b);--ink:light-dark(#18202b,#e3e8ef);--muted:light-dark(#546172,#9ba8b8);--brand:light-dark(#003087,#8fb4ff);--warn:light-dark(#8a4b00,#f0b75a);--warnbg:light-dark(#fff5e5,#33270f)}
 *{box-sizing:border-box}
@@ -80,7 +80,7 @@ svg.seq text.s{paint-order:stroke;stroke:var(--page);stroke-width:5;stroke-linej
 <main>
 <header>
 <h1>Apilet Teknik Kılavuz</h1>
-<p>Mimari, topoloji, kurulum ve kullanım. Sürüm 0.6.0, 25 Aralık 2026.</p>
+<p>Mimari, topoloji, kurulum ve kullanım. Sürüm 0.6.1, 25 Aralık 2026.</p>
 </header>
 
 <h2 id="genel" style="margin-top:0">Genel bakış</h2>
@@ -200,14 +200,14 @@ svg.seq text.s{paint-order:stroke;stroke:var(--page);stroke-width:5;stroke-linej
 
 <h2 id="kurulum">Hazır paketle kurulum</h2>
 <ol>
-<li><a href="https://github.com/ahmetmum/Apilet/releases/download/v0.6.0/Apilet_0.6.0_x64-setup.exe"><code>Apilet_0.6.0_x64-setup.exe</code></a> dosyasını indirip bilgisayara kopyalayın (yaklaşık 290 MB). Boyutun çoğu, internetsiz kurulum için eklenen WebView2 kurucusudur.</li>
+<li><a href="https://github.com/ahmetmum/Apilet/releases/download/v0.6.1/Apilet_0.6.1_x64-setup.exe"><code>Apilet_0.6.1_x64-setup.exe</code></a> dosyasını indirip bilgisayara kopyalayın (yaklaşık 290 MB). Boyutun çoğu, internetsiz kurulum için eklenen WebView2 kurucusudur.</li>
 <li>İsterseniz dosyanın bozulmadığını denetleyin; sonuç <code>True</code> olmalıdır:
-<pre><code>(Get-FileHash .\Apilet_0.6.0_x64-setup.exe).Hash -eq
-  '6ea5c5c84ecb2c1f94ebe83f501093d043ccce0e7d1ab2e2bc38860fb9a20606'</code></pre></li>
+<pre><code>(Get-FileHash .\Apilet_0.6.1_x64-setup.exe).Hash -eq
+  '1a24a0c8dac1d417e13d9cb84647b0029d94a7b82593614d6725e447a46d040a'</code></pre></li>
 <li>Dosyayı çalıştırın. Kurulum yalnızca geçerli kullanıcı içindir.</li>
 <li>Başlat menüsünden Apilet'i açın.</li>
 </ol>
-<div class="note"><strong>SmartScreen uyarısı:</strong> 0.6.0 paketi imzalı değildir. Windows "bilinmeyen yayımcı" uyarısı gösterebilir. Devam etmeden önce yukarıdaki özet değerini denetleyin. Kurumsal politikalar imzasız dosyayı tamamen engelleyebilir; o durumda BT ekibinize başvurun.</div>
+<div class="note"><strong>SmartScreen uyarısı:</strong> 0.6.1 paketi imzalı değildir. Windows "bilinmeyen yayımcı" uyarısı gösterebilir. Devam etmeden önce yukarıdaki özet değerini denetleyin. Kurumsal politikalar imzasız dosyayı tamamen engelleyebilir; o durumda BT ekibinize başvurun.</div>
 
 <h2 id="derleme">Kaynaktan derleme</h2>
 <p>Gerekenler: Windows, Rust (MSVC araç zinciri), Visual Studio C++ Build Tools ve Node.js LTS.</p>
@@ -333,7 +333,7 @@ npm test</code></pre>
 <main>
 <header>
 <h1>Apilet Technical Guide</h1>
-<p>Architecture, topology, installation and usage. Version 0.6.0, 25 December 2026.</p>
+<p>Architecture, topology, installation and usage. Version 0.6.1, 25 December 2026.</p>
 </header>
 
 <h2 id="en-genel" style="margin-top:0">Overview</h2>
@@ -450,14 +450,14 @@ npm test</code></pre>
 
 <h2 id="en-kurulum">Using the installer</h2>
 <ol>
-<li>Download <a href="https://github.com/ahmetmum/Apilet/releases/download/v0.6.0/Apilet_0.6.0_x64-setup.exe"><code>Apilet_0.6.0_x64-setup.exe</code></a> and copy it to the computer (about 290 MB). Most of the size is the WebView2 installer, included for offline installation.</li>
+<li>Download <a href="https://github.com/ahmetmum/Apilet/releases/download/v0.6.1/Apilet_0.6.1_x64-setup.exe"><code>Apilet_0.6.1_x64-setup.exe</code></a> and copy it to the computer (about 290 MB). Most of the size is the WebView2 installer, included for offline installation.</li>
 <li>Optionally check that the file is intact; the result must be <code>True</code>:
-<pre><code>(Get-FileHash .\Apilet_0.6.0_x64-setup.exe).Hash -eq
-  '6ea5c5c84ecb2c1f94ebe83f501093d043ccce0e7d1ab2e2bc38860fb9a20606'</code></pre></li>
+<pre><code>(Get-FileHash .\Apilet_0.6.1_x64-setup.exe).Hash -eq
+  '1a24a0c8dac1d417e13d9cb84647b0029d94a7b82593614d6725e447a46d040a'</code></pre></li>
 <li>Run the file. It installs for the current user only.</li>
 <li>Open Apilet from the Start menu.</li>
 </ol>
-<div class="note"><strong>SmartScreen warning:</strong> the 0.6.0 package is not signed, so Windows may warn about an unknown publisher. Check the hash above before continuing. Corporate policy may block unsigned files altogether; if so, contact your IT team.</div>
+<div class="note"><strong>SmartScreen warning:</strong> the 0.6.1 package is not signed, so Windows may warn about an unknown publisher. Check the hash above before continuing. Corporate policy may block unsigned files altogether; if so, contact your IT team.</div>
 
 <h2 id="en-derleme">Building from source</h2>
 <p>You need Windows, Rust (MSVC toolchain), Visual Studio C++ Build Tools and Node.js LTS.</p>
@@ -571,7 +571,7 @@ npm test</code></pre>
 <script>
 (() => {
   const parts = { tr: document.getElementById("tr"), en: document.getElementById("en") };
-  const titles = { tr: "Apilet 0.6.0 Teknik Kılavuz", en: "Apilet 0.6.0 Technical Guide" };
+  const titles = { tr: "Apilet 0.6.1 Teknik Kılavuz", en: "Apilet 0.6.1 Technical Guide" };
   const show = (lang) => {
     for (const key in parts) parts[key].hidden = key !== lang;
     document.documentElement.lang = lang;

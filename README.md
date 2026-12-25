@@ -36,9 +36,9 @@
 
 ## İndirme
 
-[Apilet 0.6.0 kurulum dosyası](https://github.com/ahmetmum/Apilet/releases/download/v0.6.0/Apilet_0.6.0_x64-setup.exe) (Windows 64 bit, yaklaşık 290 MB)
+[Apilet 0.6.1 kurulum dosyası](https://github.com/ahmetmum/Apilet/releases/download/v0.6.1/Apilet_0.6.1_x64-setup.exe) (Windows 64 bit, yaklaşık 290 MB)
 
-Paket imzalı değildir; Windows SmartScreen uyarı gösterebilir. SHA-256 değeri ve sürüm notları [Releases](https://github.com/ahmetmum/Apilet/releases/tag/v0.6.0) sayfasındadır.
+Paket imzalı değildir; Windows SmartScreen uyarı gösterebilir. SHA-256 değeri ve sürüm notları [Releases](https://github.com/ahmetmum/Apilet/releases/tag/v0.6.1) sayfasındadır.
 
 ## Kaynaktan derleme
 
