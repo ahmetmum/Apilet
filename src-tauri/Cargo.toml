@@ -1,0 +1,20 @@
+[package]
+name = "apilet"
+description = "Çevrimdışı masaüstü API istemcisi"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+client-core.workspace = true
+client-auth.workspace = true
+client-http.workspace = true
+client-storage.workspace = true
+rfd = "0.18"
+tauri = { version = "2", features = [] }
+
+[lib]
+name = "apilet_lib"

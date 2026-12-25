@@ -1,0 +1,3 @@
+# ts-rs, `cargo test` sırasında TypeScript tiplerini buraya yazar.
+[env]
+TS_RS_EXPORT_DIR = { value = "src/shared/ipc/generated", relative = true }

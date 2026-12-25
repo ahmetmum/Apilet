@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-save-variables"
+description = "Enables the save_variables command without any pre-configured scope."
+commands.allow = ["save_variables"]
+
+[[permission]]
+identifier = "deny-save-variables"
+description = "Denies the save_variables command without any pre-configured scope."
+commands.deny = ["save_variables"]

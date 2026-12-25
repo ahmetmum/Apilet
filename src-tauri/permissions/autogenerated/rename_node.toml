@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-rename-node"
+description = "Enables the rename_node command without any pre-configured scope."
+commands.allow = ["rename_node"]
+
+[[permission]]
+identifier = "deny-rename-node"
+description = "Denies the rename_node command without any pre-configured scope."
+commands.deny = ["rename_node"]

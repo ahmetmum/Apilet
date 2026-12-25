@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: "Inter Variable", sans-serif;
+  --font-mono: "JetBrains Mono Variable", monospace;
+  --color-page: var(--page);
+  --color-panel: var(--panel);
+  --color-line: var(--line);
+  --color-selected: var(--selected);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --color-danger-ink: var(--danger-ink);
+}
+
+/* light-dark(), geçerli color-scheme'e göre seçim yapar. */
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#ffffff, #16191d);
+  --panel: light-dark(#f5f7f8, #1c2025);
+  --line: light-dark(#dce1e5, #30363d);
+  --selected: light-dark(#e3e8eb, #323a42);
+  --ink: light-dark(#1b2126, #e4e8eb);
+  --muted: light-dark(#5a6670, #9aa5af);
+  --accent: light-dark(#0f766e, #2dd4bf);
+  --on-accent: light-dark(#ffffff, #06231f);
+  --ok: light-dark(#0b6b3a, #5fd39a);
+  --warn: light-dark(#8a5300, #f0b75a);
+  --danger: light-dark(#fdecec, #46201f);
+  --danger-ink: light-dark(#8f1d1d, #ffc9c6);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  user-select: none;
+}
+
+@layer components {
+  .control {
+    @apply min-w-0 rounded-md border border-line bg-page px-2 py-1.5 outline-accent placeholder:text-muted focus-visible:outline-2 disabled:opacity-60;
+  }
+
+  .button {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-md border border-line bg-page px-3 py-1.5 font-medium outline-accent hover:bg-selected focus-visible:outline-2 disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .button-primary {
+    @apply border-accent bg-accent text-on-accent hover:bg-accent hover:brightness-110;
+  }
+}

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-list-variables"
+description = "Enables the list_variables command without any pre-configured scope."
+commands.allow = ["list_variables"]
+
+[[permission]]
+identifier = "deny-list-variables"
+description = "Denies the list_variables command without any pre-configured scope."
+commands.deny = ["list_variables"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-preview-variables"
+description = "Enables the preview_variables command without any pre-configured scope."
+commands.allow = ["preview_variables"]
+
+[[permission]]
+identifier = "deny-preview-variables"
+description = "Denies the preview_variables command without any pre-configured scope."
+commands.deny = ["preview_variables"]

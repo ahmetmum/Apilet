@@ -1,0 +1,20 @@
+[package]
+name = "client-storage"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+aes-gcm.workspace = true
+client-core.workspace = true
+getrandom.workspace = true
+keyring = { version = "3", features = ["crypto-rust", "sync-secret-service", "windows-native"] }
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+url.workspace = true

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-formatted-json"
+description = "Enables the formatted_json command without any pre-configured scope."
+commands.allow = ["formatted_json"]
+
+[[permission]]
+identifier = "deny-formatted-json"
+description = "Denies the formatted_json command without any pre-configured scope."
+commands.deny = ["formatted_json"]

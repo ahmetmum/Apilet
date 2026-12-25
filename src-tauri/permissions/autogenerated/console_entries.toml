@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-console-entries"
+description = "Enables the console_entries command without any pre-configured scope."
+commands.allow = ["console_entries"]
+
+[[permission]]
+identifier = "deny-console-entries"
+description = "Denies the console_entries command without any pre-configured scope."
+commands.deny = ["console_entries"]

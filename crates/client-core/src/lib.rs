@@ -1,0 +1,16 @@
+//! Modeller, değişken çözümleme ve ortak hata tipleri.
+
+pub mod console;
+pub mod environment;
+pub mod error;
+pub mod import;
+pub mod library;
+pub mod request;
+pub mod response;
+pub mod secrets;
+pub mod template;
+pub mod theme;
+pub mod variables;
+
+pub use error::{AppError, ErrorCode};
+pub use theme::ThemePreference;

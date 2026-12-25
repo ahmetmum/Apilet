@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-parse-curl"
+description = "Enables the parse_curl command without any pre-configured scope."
+commands.allow = ["parse_curl"]
+
+[[permission]]
+identifier = "deny-parse-curl"
+description = "Denies the parse_curl command without any pre-configured scope."
+commands.deny = ["parse_curl"]

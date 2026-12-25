@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-format-curl"
+description = "Enables the format_curl command without any pre-configured scope."
+commands.allow = ["format_curl"]
+
+[[permission]]
+identifier = "deny-format-curl"
+description = "Denies the format_curl command without any pre-configured scope."
+commands.deny = ["format_curl"]
