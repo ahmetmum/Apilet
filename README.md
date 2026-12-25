@@ -1,3 +1,5 @@
+<p align="right"><b>Türkçe</b> | <a href="README.en.md">English</a></p>
+
 <p align="center">
   <img src="src-tauri/icons/128x128.png" width="96" alt="Apilet logosu">
 </p>
@@ -89,8 +91,9 @@ Teknolojiler: Rust, Tauri 2, Reqwest, SQLite, React, TypeScript, Tailwind, CodeM
 
 ## Belgeler
 
-- [Wiki](https://github.com/ahmetmum/Apilet/wiki): kullanım sayfaları
+- [Wiki](https://github.com/ahmetmum/Apilet/wiki): Türkçe ve İngilizce kullanım sayfaları
 - [Teknik kılavuz](docs/kilavuz.html): mimari, topoloji, kurulum ve kullanım; Türkçe ve İngilizce. Dosyayı indirip tarayıcıda açın.
+- [Yol haritası](ROADMAP.md): tasarım kararları, veritabanı şeması ve fazlar
 
 ## Lisans
 
