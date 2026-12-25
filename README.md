@@ -9,9 +9,9 @@
   Hesap yok, oturum yok, senkronizasyon yok, telemetri yok.
 </p>
 
-![Apilet: koleksiyonlar, istek, yanıt ve konsol](docs/ekran.png)
+![Apilet: koleksiyonlar, ortam seçici, istek ve yanıt](docs/ekran.jpg)
 
-<sub>Ekran görüntüsü 0.3.0 sürümündendir.</sub>
+<sub>0.5.0 arayüzü, örnek veriyle.</sub>
 
 ## Neden Apilet?
 
