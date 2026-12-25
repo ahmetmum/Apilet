@@ -1,5 +1,7 @@
 //! cURL komutunu isteğe, isteği cURL komutuna çevirir.
 
+use crate::language::text;
+use crate::tr;
 use serde::Serialize;
 use ts_rs::TS;
 use url::Url;
@@ -126,7 +128,10 @@ pub fn parse(command: &str) -> Result<CurlImport, ImportError> {
     let mut words = split(command)?.into_iter();
     let program = words.next().unwrap_or_default();
     if !matches!(program.as_str(), "curl" | "curl.exe") {
-        return Err(ImportError::Curl("komut curl ile başlamalı"));
+        return Err(ImportError::Curl(text(
+            "komut curl ile başlamalı",
+            "the command must start with curl",
+        )));
     }
     let mut parser = Parser::new();
     while let Some(word) = words.next() {
@@ -189,15 +194,20 @@ impl Parser {
     }
 
     fn unsupported(&mut self, option: &str) {
-        self.notes
-            .add(format!("cURL seçeneği desteklenmiyor: {option}"));
+        self.notes.add(tr!(
+            "cURL seçeneği desteklenmiyor: {option}",
+            "Unsupported cURL option: {option}"
+        ));
     }
 
     fn url(&mut self, url: String) {
         if self.spec.url.is_empty() {
             self.spec.url = url;
         } else {
-            self.notes.add("Yalnızca ilk adres alındı");
+            self.notes.add(text(
+                "Yalnızca ilk adres alındı",
+                "Only the first address was imported",
+            ));
         }
     }
 
@@ -211,7 +221,10 @@ impl Parser {
 
     fn option(&mut self, name: &str, value: Option<String>) -> Result<(), ImportError> {
         if takes_value(name) && value.is_none() {
-            return Err(ImportError::Curl("bir seçeneğin değeri eksik"));
+            return Err(ImportError::Curl(text(
+                "bir seçeneğin değeri eksik",
+                "an option is missing its value",
+            )));
         }
         let value = value.unwrap_or_default();
         match name {
@@ -227,10 +240,13 @@ impl Parser {
             "--user-agent" => self.header("User-Agent", &value),
             "--referer" => self.header("Referer", &value),
             "--cookie" if value.contains('=') => self.header("Cookie", &value),
-            "--cookie" => self.unsupported("--cookie <dosya>"),
+            "--cookie" => self.unsupported(text("--cookie <dosya>", "--cookie <file>")),
             "--data" | "--data-ascii" | "--data-binary" | "--json" if value.starts_with('@') => {
-                self.notes
-                    .add(format!("Dosyadan gövde okunmadı: {}", &value[1..]));
+                self.notes.add(tr!(
+                    "Dosyadan gövde okunmadı: {}",
+                    "The body was not read from the file: {}",
+                    &value[1..]
+                ));
             }
             "--json" => {
                 self.json = true;
@@ -240,7 +256,7 @@ impl Parser {
             "--data-urlencode" => {
                 let (key, content) = value.split_once('=').unwrap_or(("", &value));
                 if key.contains('@') || (key.is_empty() && content.contains('@')) {
-                    self.unsupported("--data-urlencode <dosya>");
+                    self.unsupported(text("--data-urlencode <dosya>", "--data-urlencode <file>"));
                 }
                 let encoded: String =
                     url::form_urlencoded::byte_serialize(content.as_bytes()).collect();
@@ -261,22 +277,28 @@ impl Parser {
             "--oauth2-bearer" => self.spec.auth = Auth::Bearer { token: value },
             "--negotiate" => self.negotiate = true,
             "--delegation" => self.delegate = value == "always",
-            "--ntlm" => self
-                .notes
-                .add("NTLM desteklenmiyor; kimlik doğrulamayı elle seçin"),
+            "--ntlm" => self.notes.add(text(
+                "NTLM desteklenmiyor; kimlik doğrulamayı elle seçin",
+                "NTLM is not supported; choose the authentication manually",
+            )),
             "--get" => self.get = true,
             "--head" => self.head = true,
             "--insecure" => {
                 self.spec.options.verify_tls = false;
-                self.notes
-                    .add("Komuttaki -k nedeniyle bu istekte SSL doğrulaması kapalı");
+                self.notes.add(text(
+                    "Komuttaki -k nedeniyle bu istekte SSL doğrulaması kapalı",
+                    "SSL verification is off for this request because of -k in the command",
+                ));
             }
             "--proxy" => self.spec.options.proxy = Proxy::Custom { url: value },
             "--cacert" => self.spec.options.extra_ca_path = Some(value),
             "--max-time" => {
-                let seconds: f64 = value
-                    .parse()
-                    .map_err(|_| ImportError::Curl("--max-time sayı olmalı"))?;
+                let seconds: f64 = value.parse().map_err(|_| {
+                    ImportError::Curl(text(
+                        "--max-time sayı olmalı",
+                        "--max-time must be a number",
+                    ))
+                })?;
                 self.spec.options.timeout_ms = (seconds * 1000.0) as u32;
             }
             "--max-redirs" => {
@@ -292,7 +314,10 @@ impl Parser {
         let (key, content) = text.split_once('=').unwrap_or((text, ""));
         let value = if allow_file && content.starts_with(['@', '<']) {
             if content.starts_with('<') {
-                self.unsupported("--form ad=<dosya");
+                self.unsupported(crate::language::text(
+                    "--form ad=<dosya",
+                    "--form name=<file",
+                ));
             }
             let (path, extra) = match content[1..].strip_prefix('"') {
                 Some(quoted) => unquote(quoted),
@@ -302,8 +327,10 @@ impl Parser {
                 }
             };
             if !extra.trim_matches(';').trim().is_empty() {
-                self.notes
-                    .add(format!("\"{key}\" parçasının ek ayarları aktarılmadı"));
+                self.notes.add(tr!(
+                    "\"{key}\" parçasının ek ayarları aktarılmadı",
+                    "Extra settings of part \"{key}\" were not imported"
+                ));
             }
             PartValue::File { path }
         } else {
@@ -320,7 +347,7 @@ impl Parser {
 
     fn finish(mut self) -> Result<CurlImport, ImportError> {
         if self.spec.url.trim().is_empty() {
-            return Err(ImportError::Curl("adres yok"));
+            return Err(ImportError::Curl(text("adres yok", "there is no address")));
         }
         if self.negotiate {
             self.spec.auth = Auth::Kerberos {
@@ -440,7 +467,12 @@ fn split(command: &str) -> Result<Vec<String>, ImportError> {
                     match letters.next() {
                         Some('\'') => break,
                         Some(next) => word.push(next),
-                        None => return Err(ImportError::Curl("kapanmayan tırnak")),
+                        None => {
+                            return Err(ImportError::Curl(text(
+                                "kapanmayan tırnak",
+                                "unclosed quote",
+                            )));
+                        }
                     }
                 }
             }
@@ -458,10 +490,20 @@ fn split(command: &str) -> Result<Vec<String>, ImportError> {
                             Some(next @ ('"' | '\\')) => word.push(next),
                             Some(next @ ('$' | '`')) if !cmd => word.push(next),
                             Some(next) => word.extend(['\\', next]),
-                            None => return Err(ImportError::Curl("kapanmayan tırnak")),
+                            None => {
+                                return Err(ImportError::Curl(text(
+                                    "kapanmayan tırnak",
+                                    "unclosed quote",
+                                )));
+                            }
                         },
                         Some(next) => word.push(next),
-                        None => return Err(ImportError::Curl("kapanmayan tırnak")),
+                        None => {
+                            return Err(ImportError::Curl(text(
+                                "kapanmayan tırnak",
+                                "unclosed quote",
+                            )));
+                        }
                     }
                 }
             }
@@ -500,13 +542,13 @@ fn ansi_quoted(
     letters: &mut std::iter::Peekable<std::str::Chars<'_>>,
     word: &mut String,
 ) -> Result<(), ImportError> {
-    const OPEN: ImportError = ImportError::Curl("kapanmayan tırnak");
+    let open = || ImportError::Curl(text("kapanmayan tırnak", "unclosed quote"));
     let mut units: Vec<u16> = Vec::new();
     loop {
-        let letter = letters.next().ok_or(OPEN)?;
+        let letter = letters.next().ok_or_else(open)?;
         let value = match letter {
             '\'' => break,
-            '\\' => match letters.next().ok_or(OPEN)? {
+            '\\' => match letters.next().ok_or_else(open)? {
                 'n' => '\n',
                 'r' => '\r',
                 't' => '\t',
@@ -518,8 +560,9 @@ fn ansi_quoted(
                     {
                         digits.push(digit);
                     }
-                    let unit = u16::from_str_radix(&digits, 16)
-                        .map_err(|_| ImportError::Curl("geçersiz kaçış dizisi"))?;
+                    let unit = u16::from_str_radix(&digits, 16).map_err(|_| {
+                        ImportError::Curl(text("geçersiz kaçış dizisi", "invalid escape sequence"))
+                    })?;
                     // Vekil çiftler iki ayrı \u olarak gelir; sonda birleştirilir.
                     units.push(unit);
                     continue;

@@ -1,3 +1,4 @@
+import { t } from "../../shared/i18n";
 import type { Field } from "../../shared/ipc";
 import { TemplateInput } from "../environments/TemplateInput";
 import { RowList } from "./RowList";
@@ -19,8 +20,8 @@ export function FieldList({ noun, fields, onChange }: FieldListProps) {
       onChange={onChange}
       renderValue={(field, label, update) => (
         <TemplateInput
-          aria-label={`${label} değeri`}
-          placeholder="Değer"
+          aria-label={t("{label} değeri", { label })}
+          placeholder={t("Değer")}
           className="control flex-2 font-mono"
           autoComplete="off"
           spellCheck={false}

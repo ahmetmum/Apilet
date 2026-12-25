@@ -2,6 +2,8 @@
 //!
 //! Gizli değişkenler değersiz gelir; değeri girilene kadar onu kullanan istek gönderilmez.
 
+use client_core::language::text;
+use client_core::tr;
 use std::collections::HashMap;
 
 use client_core::environment::VariableRecord;
@@ -13,7 +15,7 @@ use rusqlite::Transaction;
 use serde::{Deserialize, Serialize};
 
 use crate::library::{
-    DEFAULT_WORKSPACE, clean_name, collect, insert_collection, insert_folder, insert_request,
+    DEFAULT_WORKSPACES, clean_name, collect, insert_collection, insert_folder, insert_request,
     insert_workspace, new_id,
 };
 use crate::spec;
@@ -128,14 +130,25 @@ impl Database {
     /// Uygulamanın ilk açılışta oluşturduğu boş workspace kullanılmamışsa kaldırılır.
     pub fn import_backup(&self, json: &str) -> Result<Option<String>, StorageError> {
         let backup: Backup = serde_json::from_str(json).map_err(|error| {
-            StorageError::InvalidBackup(format!("satır {}, sütun {}", error.line(), error.column()))
+            StorageError::InvalidBackup(tr!(
+                "satır {}, sütun {}",
+                "line {}, column {}",
+                error.line(),
+                error.column()
+            ))
         })?;
         if backup.format != FORMAT {
-            return Err(StorageError::InvalidBackup("Apilet yedeği değil".into()));
+            return Err(StorageError::InvalidBackup(
+                text("Apilet yedeği değil", "not an Apilet backup").into(),
+            ));
         }
         if backup.version > VERSION {
             return Err(StorageError::InvalidBackup(
-                "daha yeni bir Apilet sürümüyle alınmış".into(),
+                text(
+                    "daha yeni bir Apilet sürümüyle alınmış",
+                    "created with a newer version of Apilet",
+                )
+                .into(),
             ));
         }
         let vault = self.vault();
@@ -163,14 +176,14 @@ impl Database {
             if !workspaces.is_empty() {
                 transaction.execute(
                     "DELETE FROM workspaces WHERE (SELECT COUNT(*) FROM workspaces) = 1
-                         AND name = ?1
+                         AND name IN (?1, ?2)
                          AND id NOT IN (SELECT workspace_id FROM collections)
                          AND id NOT IN (SELECT workspace_id FROM tabs WHERE draft_json IS NOT NULL
                              AND json_extract(draft_json, '$.spec.url') <> '')
                          AND id NOT IN (SELECT workspace_id FROM history)
                          AND id NOT IN (SELECT workspace_id FROM variables
                              WHERE workspace_id IS NOT NULL)",
-                    [DEFAULT_WORKSPACE],
+                    DEFAULT_WORKSPACES,
                 )?;
             }
             for (name, color) in &environments {
@@ -299,7 +312,10 @@ fn find_environment<'a>(
 ) -> Result<Option<&'a String>, StorageError> {
     name.map(|name| {
         ids.get(name).ok_or_else(|| {
-            StorageError::InvalidBackup(format!("\"{name}\" adlı ortam yedekte yok"))
+            StorageError::InvalidBackup(tr!(
+                "\"{name}\" adlı ortam yedekte yok",
+                "the backup has no environment named \"{name}\""
+            ))
         })
     })
     .transpose()

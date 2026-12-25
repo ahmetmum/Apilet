@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { t } from "../../shared/i18n";
 import { attempt } from "../../shared/notice";
 import { useTabs } from "../request/store";
 import { useLibrary } from "../workspaces/store";
@@ -32,7 +33,7 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
   return (
     <dialog
       ref={dialog}
-      aria-label="İstek ara"
+      aria-label={t("İstek ara")}
       className="mx-auto mt-24 w-[36rem] max-w-[calc(100vw-2rem)] rounded-lg border border-line bg-page p-2 text-ink shadow-xl backdrop:bg-black/40"
       onCancel={(event) => {
         event.preventDefault();
@@ -46,12 +47,12 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
       <input
         autoFocus
         role="combobox"
-        aria-label="Ara"
+        aria-label={t("Ara")}
         aria-expanded
         aria-controls={listId}
         aria-activedescendant={hits.length > 0 ? optionId(index) : undefined}
         className="control w-full"
-        placeholder="Ad, adres, yöntem veya klasör"
+        placeholder={t("Ad, adres, yöntem veya klasör")}
         autoComplete="off"
         spellCheck={false}
         value={query}
@@ -70,7 +71,7 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
           }
         }}
       />
-      <ul id={listId} role="listbox" aria-label="Bulunan istekler" className="mt-2 max-h-96 overflow-y-auto">
+      <ul id={listId} role="listbox" aria-label={t("Bulunan istekler")} className="mt-2 max-h-96 overflow-y-auto">
         {hits.map(({ request, path }, at) => (
           <li
             key={request.id}
@@ -86,7 +87,7 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
           </li>
         ))}
       </ul>
-      {hits.length === 0 && <p className="p-2 text-muted">Eşleşen istek yok.</p>}
+      {hits.length === 0 && <p className="p-2 text-muted">{t("Eşleşen istek yok.")}</p>}
     </dialog>
   );
 }

@@ -1,3 +1,4 @@
+use client_core::language::text;
 use std::fs::File;
 use std::io::{self, Read, Seek, SeekFrom, Write};
 use std::sync::{Mutex, PoisonError};
@@ -38,9 +39,9 @@ impl BodyWriter {
         if self.file.is_none() {
             self.file = Some(tempfile::tempfile()?);
         }
-        self.file
-            .as_mut()
-            .ok_or_else(|| io::Error::other("geçici dosya yok"))
+        self.file.as_mut().ok_or_else(|| {
+            io::Error::other(text("geçici dosya yok", "the temporary file is missing"))
+        })
     }
 
     fn spill(&mut self) -> io::Result<()> {
@@ -51,11 +52,9 @@ impl BodyWriter {
     pub fn finish(mut self, content_type: Option<&str>) -> io::Result<StoredBody> {
         let data = if self.file.is_some() {
             self.spill()?;
-            Data::File(Mutex::new(
-                self.file
-                    .take()
-                    .ok_or_else(|| io::Error::other("geçici dosya yok"))?,
-            ))
+            Data::File(Mutex::new(self.file.take().ok_or_else(|| {
+                io::Error::other(text("geçici dosya yok", "the temporary file is missing"))
+            })?))
         } else {
             Data::Memory(self.memory)
         };

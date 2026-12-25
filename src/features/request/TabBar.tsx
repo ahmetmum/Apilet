@@ -1,4 +1,5 @@
 import { Plus, X } from "lucide-react";
+import { t } from "../../shared/i18n";
 import { confirm } from "../../shared/ui/dialogs";
 import { hasUnsavedWork, isDirty, type Tab, tabTitle, useTabs } from "./store";
 
@@ -6,9 +7,9 @@ async function closeTab(tab: Tab) {
   const accepted =
     !hasUnsavedWork(tab) ||
     (await confirm({
-      title: `"${tabTitle(tab)}" kapatılsın mı?`,
-      text: "Kaydedilmemiş değişiklikler silinir.",
-      action: "Kapat",
+      title: t('"{name}" kapatılsın mı?', { name: tabTitle(tab) }),
+      text: t("Kaydedilmemiş değişiklikler silinir."),
+      action: t("Kapat"),
     }));
   if (accepted) useTabs.getState().close(tab.id);
 }
@@ -17,7 +18,7 @@ export function TabBar() {
   const { tabs, activeId, activate, add } = useTabs();
   return (
     <div className="flex items-stretch border-b border-line bg-panel">
-      <ul aria-label="Açık istekler" className="flex min-w-0 overflow-x-auto">
+      <ul aria-label={t("Açık istekler")} className="flex min-w-0 overflow-x-auto">
         {tabs.map((tab) => {
           const active = tab.id === activeId;
           return (
@@ -38,12 +39,12 @@ export function TabBar() {
                 <span className="font-mono text-[11px] font-semibold text-accent">{tab.spec.method}</span>{" "}
                 <span className="truncate">{tabTitle(tab)}</span>
                 {isDirty(tab) && (
-                  <span role="img" aria-label="kaydedilmedi" className="size-1.5 shrink-0 rounded-full bg-warn" />
+                  <span role="img" aria-label={t("kaydedilmedi")} className="size-1.5 shrink-0 rounded-full bg-warn" />
                 )}
               </button>
               <button
                 type="button"
-                aria-label={`${tabTitle(tab)} sekmesini kapat`}
+                aria-label={t("{name} sekmesini kapat", { name: tabTitle(tab) })}
                 className="m-1 rounded p-1 text-muted outline-accent hover:bg-selected hover:text-ink focus-visible:outline-2"
                 onClick={() => void closeTab(tab)}
               >
@@ -55,7 +56,7 @@ export function TabBar() {
       </ul>
       <button
         type="button"
-        aria-label="Yeni sekme"
+        aria-label={t("Yeni sekme")}
         className="px-3 text-muted outline-accent hover:text-ink focus-visible:outline-2"
         onClick={add}
       >

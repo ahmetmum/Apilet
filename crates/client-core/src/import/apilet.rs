@@ -2,6 +2,7 @@
 //!
 //! Dosya başkasına verileceği için sırlar ve bilgisayardaki dosya yolları yazılmaz.
 
+use crate::tr;
 use std::collections::{BTreeSet, HashMap};
 
 use serde::{Deserialize, Serialize};
@@ -35,8 +36,9 @@ pub fn format(
 ) -> Result<String, serde_json::Error> {
     let mut notes = Notes::default();
     for name in with_secrets {
-        notes.add(format!(
-            "{name}: parola veya token dosyada yok, yeniden girin"
+        notes.add(tr!(
+            "{name}: parola veya token dosyada yok, yeniden girin",
+            "{name}: the password or token is not in the file; enter it again"
         ));
     }
     let mut pending = Vec::new();
@@ -96,10 +98,18 @@ pub(super) fn parse(text: &str) -> Result<Imported, ImportError> {
         // Başkasından gelen dosya, bu bilgisayardaki bir dosyayı seçtiremez.
         clear_paths(&request.name, &mut request.spec, &mut notes);
         if !request.spec.options.verify_tls {
-            notes.add(format!("{}: SSL doğrulaması kapalı", request.name));
+            notes.add(tr!(
+                "{}: SSL doğrulaması kapalı",
+                "{}: SSL verification is off",
+                request.name
+            ));
         }
         if matches!(request.spec.auth, Auth::Kerberos { delegate: true, .. }) {
-            notes.add(format!("{}: Kerberos yetki devri açık", request.name));
+            notes.add(tr!(
+                "{}: Kerberos yetki devri açık",
+                "{}: Kerberos delegation is on",
+                request.name
+            ));
         }
     });
     let mut renames = HashMap::new();
@@ -109,7 +119,11 @@ pub(super) fn parse(text: &str) -> Result<Imported, ImportError> {
             renames.insert(variable.key.clone(), name);
         }
         if variable.secret && variable.value.is_empty() {
-            notes.add(format!("{}: gizli değişkenin değerini girin", variable.key));
+            notes.add(tr!(
+                "{}: gizli değişkenin değerini girin",
+                "{}: enter the value of the secret variable",
+                variable.key
+            ));
         }
     }
     let mut imported = Imported {
@@ -123,7 +137,10 @@ pub(super) fn parse(text: &str) -> Result<Imported, ImportError> {
 
 fn clear_paths(name: &str, spec: &mut RequestSpec, notes: &mut Notes) {
     if spec.options.extra_ca_path.take().is_some() {
-        notes.add(format!("{name}: CA sertifikası dosyasını yeniden seçin"));
+        notes.add(tr!(
+            "{name}: CA sertifikası dosyasını yeniden seçin",
+            "{name}: select the CA certificate file again"
+        ));
     }
     if let Body::Multipart { parts } = &mut spec.body {
         for part in parts {
@@ -131,7 +148,11 @@ fn clear_paths(name: &str, spec: &mut RequestSpec, notes: &mut Notes) {
                 && !path.is_empty()
             {
                 path.clear();
-                notes.add(format!("{name}: \"{}\" dosyasını yeniden seçin", part.key));
+                notes.add(tr!(
+                    "{name}: \"{}\" dosyasını yeniden seçin",
+                    "{name}: select the file for \"{}\" again",
+                    part.key
+                ));
             }
         }
     }

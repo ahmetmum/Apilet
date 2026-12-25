@@ -1,5 +1,6 @@
 import { Plus, Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
+import { currentLanguage, t } from "../../shared/i18n";
 import { TemplateInput } from "../environments/TemplateInput";
 
 interface Row {
@@ -30,14 +31,14 @@ export function RowList<T extends Row>({ noun, rows, empty, onChange, renderValu
           <div key={index} className="flex w-full items-center gap-2">
             <input
               type="checkbox"
-              aria-label={`${label} etkin`}
+              aria-label={t("{label} etkin", { label })}
               className="size-4 accent-accent"
               checked={row.enabled}
               onChange={(event) => updateRow(index, { enabled: event.target.checked } as Partial<T>)}
             />
             <TemplateInput
-              aria-label={`${label} adı`}
-              placeholder="Ad"
+              aria-label={t("{label} adı", { label })}
+              placeholder={t("Ad")}
               className="control flex-1 font-mono"
               autoComplete="off"
               spellCheck={false}
@@ -47,7 +48,7 @@ export function RowList<T extends Row>({ noun, rows, empty, onChange, renderValu
             {renderValue(row, label, (patch) => updateRow(index, patch))}
             <button
               type="button"
-              aria-label={`${label} sil`}
+              aria-label={t("{label} sil", { label })}
               className="rounded p-1.5 text-muted outline-accent hover:text-ink focus-visible:outline-2"
               onClick={() => onChange(rows.filter((_, at) => at !== index))}
             >
@@ -58,7 +59,7 @@ export function RowList<T extends Row>({ noun, rows, empty, onChange, renderValu
       })}
       <button type="button" className="button" onClick={() => onChange([...rows, empty])}>
         <Plus aria-hidden className="size-4" />
-        {noun} ekle
+        {t("{noun} ekle", { noun: currentLanguage() === "en" ? noun.toLowerCase() : noun })}
       </button>
     </div>
   );

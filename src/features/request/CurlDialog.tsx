@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { t } from "../../shared/i18n";
 import { errorMessage, formatCurl, type RequestSpec } from "../../shared/ipc";
 import { attempt } from "../../shared/notice";
 import { Modal } from "../../shared/ui/Modal";
@@ -31,8 +32,8 @@ export function CurlDialog({ spec, onClose }: { spec: RequestSpec; onClose: () =
 
   return (
     <Modal
-      title="cURL olarak kopyala"
-      confirmLabel="Kopyala"
+      title={t("cURL olarak kopyala")}
+      confirmLabel={t("Kopyala")}
       confirmDisabled={command === null}
       wide
       onConfirm={copy}
@@ -41,7 +42,7 @@ export function CurlDialog({ spec, onClose }: { spec: RequestSpec; onClose: () =
       {error === null ? (
         <textarea
           readOnly
-          aria-label="cURL komutu"
+          aria-label={t("cURL komutu")}
           rows={12}
           className="control resize-y font-mono whitespace-pre"
           value={command ?? ""}
@@ -57,9 +58,9 @@ export function CurlDialog({ spec, onClose }: { spec: RequestSpec; onClose: () =
           checked={includeSecrets}
           onChange={(event) => setIncludeSecrets(event.target.checked)}
         />
-        Parola ve token değerlerini açık yaz
+        {t("Parola ve token değerlerini açık yaz")}
       </label>
-      <p className="text-muted">Komut Bash yazımındadır: Linux, macOS, WSL ve Git Bash'te çalışır.</p>
+      <p className="text-muted">{t("Komut Bash yazımındadır: Linux, macOS, WSL ve Git Bash'te çalışır.")}</p>
     </Modal>
   );
 }

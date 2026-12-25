@@ -13,7 +13,7 @@
 
 ![Apilet: koleksiyonlar, ortam seçici, istek ve yanıt](docs/ekran.jpg)
 
-<sub>0.5 arayüzü, örnek veriyle.</sub>
+<sub>Örnek veriyle. Arayüz Türkçe ve İngilizcedir; dil, üst çubuktan seçilir. 0.5.1 paketi yalnızca Türkçedir, dil seçimi sonraki sürümdedir.</sub>
 
 ## Neden Apilet?
 
@@ -31,6 +31,7 @@
 | Değişkenler | `{{degisken}}`, renkli ortamlar, global ve workspace katmanları, gizli değişken |
 | İçe aktarma | Apilet koleksiyonu, OpenAPI 3.x, Swagger 2.0 (JSON), Postman Collection v2.1, cURL |
 | Dışa aktarma | Tek koleksiyon, cURL komutu, bütün veriler için JSON yedek; sırlar yazılmaz |
+| Dil | Türkçe ve İngilizce arayüz; ilk açılışta sistem dili kullanılır |
 | İnceleme | Her adımın header'larını ve sürelerini gösteren, sırları maskeleyen konsol |
 
 ## İndirme

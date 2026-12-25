@@ -1,6 +1,7 @@
 import { History } from "lucide-react";
 import { useEffect, useState } from "react";
 import { formatTime, statusColor } from "../../shared/format";
+import { t } from "../../shared/i18n";
 import { clearHistory, getHistoryLimit, setHistoryLimit } from "../../shared/ipc";
 import { attempt } from "../../shared/notice";
 import { confirm } from "../../shared/ui/dialogs";
@@ -25,9 +26,9 @@ export function HistoryList() {
     const accepted =
       items.length <= next ||
       (await confirm({
-        title: "Eski kayıtlar silinsin mi?",
-        text: `Her workspace'te en yeni ${next} kayıt kalır. Bu işlem geri alınamaz.`,
-        action: "Sil",
+        title: t("Eski kayıtlar silinsin mi?"),
+        text: t("Her workspace'te en yeni {count} kayıt kalır. Bu işlem geri alınamaz.", { count: next }),
+        action: t("Sil"),
       }));
     if (!accepted) return;
     await setHistoryLimit(next);
@@ -36,9 +37,9 @@ export function HistoryList() {
   };
   const clear = async () => {
     const accepted = await confirm({
-      title: "Geçmiş temizlensin mi?",
-      text: "Bu workspace'in bütün geçmişi silinir. Bu işlem geri alınamaz.",
-      action: "Temizle",
+      title: t("Geçmiş temizlensin mi?"),
+      text: t("Bu workspace'in bütün geçmişi silinir. Bu işlem geri alınamaz."),
+      action: t("Temizle"),
     });
     if (!accepted) return;
     await clearHistory(workspaceId);
@@ -49,8 +50,8 @@ export function HistoryList() {
     <div className="flex h-full flex-col gap-2">
       <div className="flex items-center gap-2">
         <select
-          aria-label="Geçmiş sınırı"
-          title="Workspace başına saklanan kayıt"
+          aria-label={t("Geçmiş sınırı")}
+          title={t("Workspace başına saklanan kayıt")}
           className="control flex-1"
           disabled={limit === null}
           value={limit ?? 500}
@@ -58,16 +59,16 @@ export function HistoryList() {
         >
           {LIMITS.map((value) => (
             <option key={value} value={value}>
-              {value === 0 ? "Geçmiş kapalı" : `Son ${value} kayıt`}
+              {value === 0 ? t("Geçmiş kapalı") : t("Son {count} kayıt", { count: value })}
             </option>
           ))}
         </select>
         <button type="button" className="button" disabled={items.length === 0} onClick={() => void attempt(clear)}>
-          Temizle
+          {t("Temizle")}
         </button>
       </div>
       {items.length === 0 ? (
-        <EmptyState icon={History} title="Geçmiş boş" description="Kimlik bilgileri geçmişe yazılmaz." />
+        <EmptyState icon={History} title={t("Geçmiş boş")} description={t("Kimlik bilgileri geçmişe yazılmaz.")} />
       ) : (
         <ul className="min-h-0">
           {items.map((item) => (
@@ -84,7 +85,7 @@ export function HistoryList() {
                 </span>
                 <span className="flex gap-2 text-[11px] text-muted">
                   {item.status === null ? (
-                    <span className="text-danger-ink">Hata</span>
+                    <span className="text-danger-ink">{t("Hata")}</span>
                   ) : (
                     <span className={statusColor(item.status)}>{item.status}</span>
                   )}

@@ -1,5 +1,6 @@
 //! Workspace, koleksiyon, klasör ve istekler.
 
+use client_core::language::text;
 use client_core::library::{
     Collection, Folder, NodeKind, NodeRef, Placement, RequestItem, SavedRequest, Tree, Workspace,
     WorkspaceContent,
@@ -13,7 +14,13 @@ use crate::spec;
 use crate::{Database, StorageError};
 
 const ACTIVE_WORKSPACE: &str = "active_workspace";
-pub(crate) const DEFAULT_WORKSPACE: &str = "Varsayılan";
+/// İlk açılışta oluşturulan workspace'in adı: Türkçe, İngilizce.
+pub(crate) const DEFAULT_WORKSPACES: [&str; 2] = ["Varsayılan", "Default"];
+
+fn default_workspace() -> &'static str {
+    let [turkish, english] = DEFAULT_WORKSPACES;
+    text(turkish, english)
+}
 
 pub(crate) fn new_id() -> String {
     Uuid::now_v7().to_string()
@@ -79,7 +86,7 @@ impl Database {
         }
         match workspaces.into_iter().next() {
             Some(first) => Ok(first.id),
-            None => Ok(self.create_workspace(DEFAULT_WORKSPACE)?.id),
+            None => Ok(self.create_workspace(default_workspace())?.id),
         }
     }
 
@@ -283,9 +290,10 @@ impl Database {
             check_same_workspace(&transaction, &node, &place)?;
             match node.kind {
                 NodeKind::Collection => {
-                    return Err(StorageError::InvalidMove(
+                    return Err(StorageError::InvalidMove(text(
                         "Koleksiyon başka bir koleksiyona taşınamaz",
-                    ));
+                        "A collection cannot be moved into another collection",
+                    )));
                 }
                 NodeKind::Folder => move_folder(&transaction, &node.id, &place)?,
                 NodeKind::Request => {
@@ -340,7 +348,10 @@ fn move_folder(
         .as_ref()
         .is_some_and(|target| subtree.contains(target))
     {
-        return Err(StorageError::InvalidMove("Klasör kendi içine taşınamaz"));
+        return Err(StorageError::InvalidMove(text(
+            "Klasör kendi içine taşınamaz",
+            "A folder cannot be moved into itself",
+        )));
     }
     for folder in &subtree {
         transaction.execute(
@@ -421,9 +432,10 @@ fn check_same_workspace(
         .optional()?;
     match same {
         Some(true) => Ok(()),
-        Some(false) => Err(StorageError::InvalidMove(
+        Some(false) => Err(StorageError::InvalidMove(text(
             "Kayıt başka bir workspace'e taşınamaz",
-        )),
+            "A record cannot be moved to another workspace",
+        ))),
         None => Err(StorageError::NotFound),
     }
 }

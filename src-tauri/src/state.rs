@@ -1,23 +1,25 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use client_core::AppError;
-use client_storage::{Database, SystemKeyStore};
+use client_core::{AppError, ErrorCode};
+use client_storage::{Database, StorageError, SystemKeyStore};
 
 pub struct AppState {
-    database: Result<Arc<Database>, AppError>,
+    /// Hata, seçili dilde yazılabilsin diye metne istendiğinde çevrilir.
+    database: Result<Arc<Database>, StorageError>,
 }
 
 impl AppState {
     pub fn open(path: &Path) -> Self {
         Self {
-            database: Database::open(path, Box::new(SystemKeyStore))
-                .map(Arc::new)
-                .map_err(AppError::from),
+            database: Database::open(path, Box::new(SystemKeyStore)).map(Arc::new),
         }
     }
 
     pub fn database(&self) -> Result<Arc<Database>, AppError> {
-        self.database.clone()
+        match &self.database {
+            Ok(database) => Ok(database.clone()),
+            Err(error) => Err(AppError::new(ErrorCode::Storage, error.to_string())),
+        }
     }
 }

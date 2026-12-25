@@ -4,6 +4,7 @@ pub mod console;
 pub mod environment;
 pub mod error;
 pub mod import;
+pub mod language;
 pub mod library;
 pub mod request;
 pub mod response;
@@ -13,4 +14,5 @@ pub mod theme;
 pub mod variables;
 
 pub use error::{AppError, ErrorCode};
+pub use language::Language;
 pub use theme::ThemePreference;

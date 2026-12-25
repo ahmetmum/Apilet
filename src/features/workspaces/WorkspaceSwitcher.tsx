@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { t } from "../../shared/i18n";
 import {
   createWorkspace,
   deleteWorkspace,
@@ -18,14 +19,14 @@ export function WorkspaceSwitcher() {
   if (!current) return null;
 
   const create = async () => {
-    const name = await prompt({ title: "Yeni workspace", label: "Ad", action: "Oluştur" });
+    const name = await prompt({ title: t("Yeni workspace"), label: t("Ad"), action: t("Oluştur") });
     if (name !== null) await open((await createWorkspace(name)).id);
   };
   const rename = async () => {
     const name = await prompt({
-      title: "Workspace'i yeniden adlandır",
-      label: "Ad",
-      action: "Kaydet",
+      title: t("Workspace'i yeniden adlandır"),
+      label: t("Ad"),
+      action: t("Kaydet"),
       initial: current.name,
     });
     if (name === null) return;
@@ -34,9 +35,9 @@ export function WorkspaceSwitcher() {
   };
   const remove = async () => {
     const accepted = await confirm({
-      title: `"${current.name}" silinsin mi?`,
-      text: "Koleksiyonları, sekmeleri ve geçmişi de silinir. Bu işlem geri alınamaz.",
-      action: "Sil",
+      title: t('"{name}" silinsin mi?', { name: current.name }),
+      text: t("Koleksiyonları, sekmeleri ve geçmişi de silinir. Bu işlem geri alınamaz."),
+      action: t("Sil"),
     });
     if (!accepted) return;
     await deleteWorkspace(current.id);
@@ -62,14 +63,14 @@ export function WorkspaceSwitcher() {
         ))}
       </select>
       <Menu
-        label="Workspace işlemleri"
+        label={t("Workspace işlemleri")}
         items={[
-          { label: "Yeni workspace…", onSelect: () => void attempt(create) },
-          { label: "Yeniden adlandır…", onSelect: () => void attempt(rename) },
-          { label: "İçe aktar…", onSelect: () => setImporting(true) },
-          { label: "Yedek al…", onSelect: () => void attempt(exportBackup) },
-          { label: "Yedekten yükle…", onSelect: () => void attempt(restore) },
-          { label: "Sil…", danger: true, onSelect: () => void attempt(remove) },
+          { label: t("Yeni workspace…"), onSelect: () => void attempt(create) },
+          { label: t("Yeniden adlandır…"), onSelect: () => void attempt(rename) },
+          { label: t("İçe aktar…"), onSelect: () => setImporting(true) },
+          { label: t("Yedek al…"), onSelect: () => void attempt(exportBackup) },
+          { label: t("Yedekten yükle…"), onSelect: () => void attempt(restore) },
+          { label: t("Sil…"), danger: true, onSelect: () => void attempt(remove) },
         ]}
       />
       {importing && <ImportDialog workspaceId={current.id} onClose={() => setImporting(false)} />}

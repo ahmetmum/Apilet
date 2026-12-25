@@ -19,6 +19,7 @@ src/
     workspaces/  collections/  request/  response/
     environments/  history/  settings/
   shared/
+    i18n/           # t() and the English dictionary
     ipc/            # the single invoke point and generated types
     ui/             # shared components
 ```
@@ -37,6 +38,7 @@ Dependency direction: `src-tauri` -> `client-http`, `client-auth`, `client-stora
 | TLS | Windows certificate store, optional additional CA file; verification can be turned off per request |
 | Secrets | AES-256-GCM; the master key is in the operating system's vault |
 | WebView2 | `webviewInstallMode: offlineInstaller` |
+| Language | Turkish and English, without a new dependency. The source text is Turkish: `t("…")` with `shared/i18n/en.ts` in React, `tr!("…", "…")` in Rust |
 | HTML preview | Sandboxed iframe with scripts disabled |
 
 ### Variable precedence
@@ -318,6 +320,19 @@ in the real application window, and the Phase 5 memory and startup measurements 
 - A cURL command is pasted into the URL box (Bash and cmd syntax). The copied command is for Bash;
   secrets are masked unless explicitly requested.
 - `Ctrl+K` searches names, methods, addresses and folder paths in the open workspace.
+
+### Interface language
+
+- [x] English interface and a language picker in the top bar (added on request, 2026-12-25)
+
+- The first launch picks Turkish if the system language is Turkish and English otherwise, and stores
+  the choice.
+- Error and import messages produced by Rust also use the selected language. A message already on
+  screen is not translated when the language changes.
+- Names given by the user and file formats do not depend on the language.
+- Text missing from the dictionary is a compile error.
+- Both languages were reviewed in a browser with the interface running on sample data; they have not
+  been tried in the real application window.
 
 ### Later
 

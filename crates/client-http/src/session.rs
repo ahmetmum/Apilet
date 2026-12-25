@@ -1,3 +1,5 @@
+use client_core::language::text;
+use client_core::tr;
 use std::collections::{HashMap, VecDeque};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -175,9 +177,15 @@ impl HttpSession {
 
     /// `BodyKind::Json` olan yanıtın girintilenmiş hali.
     pub fn formatted_json(&self, id: &str) -> Result<String, HttpError> {
-        self.body(id)?
-            .formatted_json()?
-            .ok_or_else(|| HttpError::InvalidRequest("Yanıt biçimlendirilebilir JSON değil".into()))
+        self.body(id)?.formatted_json()?.ok_or_else(|| {
+            HttpError::InvalidRequest(
+                text(
+                    "Yanıt biçimlendirilebilir JSON değil",
+                    "The response is not JSON that can be formatted",
+                )
+                .into(),
+            )
+        })
     }
 
     /// İçe aktarılacak belgeyi metin ve son adresiyle okur; yanıtı açık bırakmaz.
@@ -195,13 +203,17 @@ impl HttpSession {
 
     fn document_text(&self, id: &str, summary: &ResponseSummary) -> Result<String, HttpError> {
         if !(200..300).contains(&summary.status) {
-            return Err(HttpError::Document(format!(
+            return Err(HttpError::Document(tr!(
                 "sunucu {} {} döndürdü",
-                summary.status, summary.status_text
+                "the server returned {} {}",
+                summary.status,
+                summary.status_text
             )));
         }
         if summary.size_bytes > MAX_DOCUMENT {
-            return Err(HttpError::Document("belge 32 MB'tan büyük".into()));
+            return Err(HttpError::Document(
+                text("belge 32 MB'tan büyük", "the document is larger than 32 MB").into(),
+            ));
         }
         let mut text = String::new();
         let mut next = Some(0);

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { t } from "../../shared/i18n";
 import { createCollection, createRequest, type Placement, type Tree } from "../../shared/ipc";
 import { attempt } from "../../shared/notice";
 import { Modal } from "../../shared/ui/Modal";
@@ -28,7 +29,7 @@ export function SaveDialog({ tab, onClose }: { tab: Tab; onClose: () => void }) 
   const options = targets(tree);
   const [name, setName] = useState(tab.saved === null ? tabTitle(tab) : tab.saved.name);
   const [target, setTarget] = useState(options.length === 0 ? NEW : "0");
-  const [collection, setCollection] = useState("Koleksiyon");
+  const [collection, setCollection] = useState(t("Koleksiyon"));
   if (!current) return null;
 
   const save = async () => {
@@ -45,30 +46,30 @@ export function SaveDialog({ tab, onClose }: { tab: Tab; onClose: () => void }) 
 
   return (
     <Modal
-      title="İsteği kaydet"
-      confirmLabel="Kaydet"
+      title={t("İsteği kaydet")}
+      confirmLabel={t("Kaydet")}
       confirmDisabled={name.trim() === "" || (target === NEW && collection.trim() === "")}
       onConfirm={() => void attempt(save)}
       onCancel={onClose}
     >
       <label className="flex flex-col gap-1.5">
-        <span className="text-muted">Ad</span>
+        <span className="text-muted">{t("Ad")}</span>
         <input autoFocus className="control" value={name} onChange={(event) => setName(event.target.value)} />
       </label>
       <label className="flex flex-col gap-1.5">
-        <span className="text-muted">Yer</span>
+        <span className="text-muted">{t("Yer")}</span>
         <select className="control" value={target} onChange={(event) => setTarget(event.target.value)}>
           {options.map(({ label }, index) => (
             <option key={index} value={index}>
               {label}
             </option>
           ))}
-          <option value={NEW}>Yeni koleksiyon…</option>
+          <option value={NEW}>{t("Yeni koleksiyon…")}</option>
         </select>
       </label>
       {target === NEW && (
         <label className="flex flex-col gap-1.5">
-          <span className="text-muted">Koleksiyon adı</span>
+          <span className="text-muted">{t("Koleksiyon adı")}</span>
           <input className="control" value={collection} onChange={(event) => setCollection(event.target.value)} />
         </label>
       )}

@@ -8,6 +8,7 @@ import type { Environment } from "./generated/Environment";
 import type { HistoryDetail } from "./generated/HistoryDetail";
 import type { HistoryItem } from "./generated/HistoryItem";
 import type { ImportSummary } from "./generated/ImportSummary";
+import type { Language } from "./generated/Language";
 import type { NodeRef } from "./generated/NodeRef";
 import type { Placement } from "./generated/Placement";
 import type { RequestSpec } from "./generated/RequestSpec";
@@ -47,6 +48,7 @@ export type {
   HistoryDetail,
   HistoryItem,
   ImportSummary,
+  Language,
   NodeRef,
   Placement,
   RequestSpec,
@@ -64,6 +66,11 @@ export type {
 
 export const getTheme = () => invoke<ThemePreference>("get_theme");
 export const setTheme = (theme: ThemePreference) => invoke<void>("set_theme", { theme });
+
+/** Dil henüz seçilmediyse `null` döner. */
+export const getLanguage = () => invoke<Language | null>("get_language");
+/** Rust'ın ürettiği mesajların dilini de değiştirir. */
+export const setLanguage = (language: Language) => invoke<void>("set_language", { language });
 
 /** İsteğin geçmişte bağlanacağı kayıtlar. */
 export interface SendContext {

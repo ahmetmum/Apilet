@@ -1,5 +1,7 @@
 //! Sırların AES-256-GCM ile şifrelenmesi. Ana anahtar işletim sisteminin kasasındadır.
 
+use client_core::language::text;
+use client_core::tr;
 use std::sync::{Mutex, PoisonError};
 
 use aes_gcm::aead::{Aead, KeyInit, Payload};
@@ -29,10 +31,11 @@ impl SystemKeyStore {
 impl KeyStore for SystemKeyStore {
     fn load(&self) -> Result<Option<MasterKey>, StorageError> {
         match Self::entry()?.get_secret() {
-            Ok(bytes) => bytes
-                .try_into()
-                .map(Some)
-                .map_err(|_| StorageError::KeyStore("ana anahtar bozuk".into())),
+            Ok(bytes) => bytes.try_into().map(Some).map_err(|_| {
+                StorageError::KeyStore(
+                    text("ana anahtar bozuk", "the master key is corrupted").into(),
+                )
+            }),
             Err(keyring::Error::NoEntry) => Ok(None),
             Err(error) => Err(key_error(error)),
         }
@@ -46,9 +49,9 @@ impl KeyStore for SystemKeyStore {
 fn key_error(error: keyring::Error) -> StorageError {
     // Hata nesnesi kasadaki veriyi taşıyabilir; yalnızca türü yazılır.
     StorageError::KeyStore(match error {
-        keyring::Error::NoStorageAccess(_) => "erişim reddedildi".into(),
+        keyring::Error::NoStorageAccess(_) => text("erişim reddedildi", "access denied").into(),
         keyring::Error::PlatformFailure(source) => source.to_string(),
-        _ => "beklenmeyen yanıt".into(),
+        _ => text("beklenmeyen yanıt", "unexpected response").into(),
     })
 }
 
@@ -130,8 +133,12 @@ impl Vault {
 
 fn random<const N: usize>() -> Result<[u8; N], StorageError> {
     let mut bytes = [0; N];
-    getrandom::fill(&mut bytes)
-        .map_err(|error| StorageError::KeyStore(format!("rastgele sayı üretilemedi: {error}")))?;
+    getrandom::fill(&mut bytes).map_err(|error| {
+        StorageError::KeyStore(tr!(
+            "rastgele sayı üretilemedi: {error}",
+            "a random number could not be generated: {error}"
+        ))
+    })?;
     Ok(bytes)
 }
 

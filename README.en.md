@@ -11,9 +11,9 @@
   No account, no sign-in, no sync, no telemetry.
 </p>
 
-![Apilet: collections, environment picker, request and response](docs/ekran.jpg)
+![Apilet: collections, environment picker, request and response](docs/ekran-en.jpg)
 
-<sub>The 0.5 interface with sample data. The interface is currently available only in Turkish.</sub>
+<sub>Shown with sample data. The interface is in English and Turkish; choose the language in the top bar. The 0.5.1 package is Turkish only; the language choice comes with the next release.</sub>
 
 ## Why Apilet?
 
@@ -31,6 +31,7 @@
 | Variables | `{{variable}}`, color-coded environments, global and workspace layers, secret variables |
 | Import | Apilet collection, OpenAPI 3.x, Swagger 2.0 (JSON), Postman Collection v2.1, cURL |
 | Export | A single collection, a cURL command, or a JSON backup of all data; secrets are not written |
+| Language | English and Turkish interface; the first launch follows the system language |
 | Inspection | A console that shows the headers and timings of every step and masks secrets |
 
 ## Download

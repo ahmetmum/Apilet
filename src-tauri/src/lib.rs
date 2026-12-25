@@ -15,6 +15,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::get_theme,
             commands::set_theme,
+            commands::get_language,
+            commands::set_language,
             commands::environments::list_environments,
             commands::environments::create_environment,
             commands::environments::update_environment,
@@ -63,6 +65,11 @@ pub fn run() {
         .setup(|app| {
             let path = app.path().app_local_data_dir()?.join("apilet.db");
             let state = AppState::open(&path);
+            if let Ok(database) = state.database()
+                && let Ok(Some(language)) = database.language()
+            {
+                language.make_current();
+            }
             // Veritabanı açılamazsa pencere yine açılır; arayüz hatayı komuttan öğrenir.
             let theme = state
                 .database()

@@ -11,10 +11,13 @@ import { SaveDialog } from "../features/request/SaveDialog";
 import { useActiveTab, useTabs } from "../features/request/store";
 import { TabBar } from "../features/request/TabBar";
 import { ResponsePanel } from "../features/response/ResponsePanel";
+import { LanguageSwitcher } from "../features/settings/LanguageSwitcher";
 import { ThemeSwitcher } from "../features/settings/ThemeSwitcher";
 import { useLibrary } from "../features/workspaces/store";
+import { t, useLanguage } from "../shared/i18n";
 import { attempt, useNotice } from "../shared/notice";
 import { DialogHost } from "../shared/ui/dialogs";
+import { changeLanguage } from "./language";
 import { useTheme } from "./useTheme";
 
 /** Kayıtlı isteği günceller; yeni istekte `false` döner. */
@@ -30,6 +33,7 @@ async function saveActive(): Promise<boolean> {
 
 export function App() {
   const { theme, changeTheme } = useTheme();
+  const language = useLanguage((state) => state.language);
   const notice = useNotice();
   const { open: consoleOpen, toggle: toggleConsole } = useConsole();
   const [saving, setSaving] = useState(false);
@@ -63,12 +67,12 @@ export function App() {
 
   return (
     <div className="flex h-screen flex-col">
-      <header className="flex items-center justify-between border-b border-line px-4 py-2">
+      <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-2">
         <h1 className="text-sm font-semibold">Apilet</h1>
-        <div className="flex items-center gap-3">
-          <button type="button" title="Ara (Ctrl+K)" className="button" onClick={() => setSearching(true)}>
+        <div className="flex min-w-0 items-center gap-3">
+          <button type="button" title={t("Ara (Ctrl+K)")} className="button" onClick={() => setSearching(true)}>
             <Search aria-hidden className="size-4" />
-            Ara
+            {t("Ara")}
           </button>
           <EnvironmentBar />
           <button
@@ -78,8 +82,9 @@ export function App() {
             onClick={toggleConsole}
           >
             <SquareTerminal aria-hidden className="size-4" />
-            Konsol
+            {t("Konsol")}
           </button>
+          <LanguageSwitcher value={language} onChange={(next) => void changeLanguage(next)} />
           <ThemeSwitcher value={theme} onChange={changeTheme} />
         </div>
       </header>
@@ -89,7 +94,7 @@ export function App() {
           className="flex items-center justify-between gap-4 border-b border-line bg-danger px-4 py-2 text-danger-ink"
         >
           <span className="select-text">{notice.message}</span>
-          <button type="button" aria-label="Bildirimi kapat" className="rounded p-1" onClick={notice.dismiss}>
+          <button type="button" aria-label={t("Bildirimi kapat")} className="rounded p-1" onClick={notice.dismiss}>
             <X aria-hidden className="size-4" />
           </button>
         </div>
@@ -99,12 +104,12 @@ export function App() {
         <main className="flex min-h-0 flex-col">
           <TabBar />
           {tab ? (
-            <div className="grid min-h-0 flex-1 grid-rows-2">
+            <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-2">
               <RequestPanel tab={tab} onSave={save} />
               <ResponsePanel tab={tab} />
             </div>
           ) : (
-            <p className="m-auto text-muted">Açık istek yok. Yeni sekme açın veya soldan bir istek seçin.</p>
+            <p className="m-auto text-muted">{t("Açık istek yok. Yeni sekme açın veya soldan bir istek seçin.")}</p>
           )}
         </main>
       </div>

@@ -1,4 +1,6 @@
 use base64::{Engine, prelude::BASE64_STANDARD};
+use client_core::language::text;
+use client_core::tr;
 
 /// Kerberos'un kimin için ve nasıl yapılacağı.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -11,16 +13,31 @@ pub struct NegotiateTarget {
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum AuthError {
-    #[error(
+    #[error("{}", tr!(
         "Kerberos bileti alınamadı ve Windows NTLM'e düştü; NTLM desteklenmediği için istek \
-         gönderilmedi. Bilgisayarın domain'e bağlı olduğunu ve SPN'i denetleyin: {spn}"
-    )]
+         gönderilmedi. Bilgisayarın domain'e bağlı olduğunu ve SPN'i denetleyin: {spn}",
+        "No Kerberos ticket could be obtained and Windows fell back to NTLM. NTLM is not \
+         supported, so the request was not sent. Check that the computer is joined to the \
+         domain and that the SPN is correct: {spn}"
+    ))]
     NtlmFallback { spn: String },
-    #[error("Kerberos bu işletim sisteminde desteklenmiyor")]
+    #[error(
+        "{}",
+        text(
+            "Kerberos bu işletim sisteminde desteklenmiyor",
+            "Kerberos is not supported on this operating system"
+        )
+    )]
     Unsupported,
-    #[error("Channel binding henüz desteklenmiyor")]
+    #[error(
+        "{}",
+        text(
+            "Channel binding henüz desteklenmiyor",
+            "Channel binding is not supported yet"
+        )
+    )]
     ChannelBinding,
-    #[error("Kerberos başarısız ({spn}): {reason}")]
+    #[error("{}", tr!("Kerberos başarısız ({spn}): {reason}", "Kerberos failed ({spn}): {reason}"))]
     Failed { spn: String, reason: String },
 }
 

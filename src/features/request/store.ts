@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { t } from "../../shared/i18n";
 import {
   type AppError,
   cancelRequest,
@@ -64,7 +65,7 @@ export const isDirty = (tab: Tab) => tab.saved === null || !jsonEqual(tab.spec, 
 /** Kapatılınca kaybolacak bir içerik var mı? */
 export const hasUnsavedWork = (tab: Tab) => isDirty(tab) && !(tab.saved === null && jsonEqual(tab.spec, emptySpec));
 
-export const tabTitle = (tab: Tab) => tab.saved?.name ?? (tab.spec.url.trim() || "Yeni istek");
+export const tabTitle = (tab: Tab) => tab.saved?.name ?? (tab.spec.url.trim() || t("Yeni istek"));
 
 export const toTabStates = (tabs: Tab[], activeId: string | null): TabState[] =>
   tabs.map((tab) => ({
@@ -201,7 +202,7 @@ export const useTabs = create<TabsState>()((set, get) => {
           workspaceId,
           requestId: tab.saved?.id ?? null,
         });
-        if (history_error !== null) notify(`Yanıt geçmişe yazılamadı: ${history_error}`);
+        if (history_error !== null) notify(t("Yanıt geçmişe yazılamadı: {error}", { error: history_error }));
         if (get().tabs.some((open) => open.id === tab.id)) {
           patchTab(tab.id, { sendingId: null, result: { id, response } });
         } else {

@@ -3,7 +3,7 @@ pub mod http;
 pub mod import;
 pub mod library;
 
-use client_core::{AppError, ErrorCode, ThemePreference};
+use client_core::{AppError, ErrorCode, Language, ThemePreference};
 use client_storage::{Database, StorageError};
 use tauri::{AppHandle, State};
 
@@ -24,6 +24,19 @@ pub async fn set_theme(
     with_database(&state, move |database| database.set_theme(theme)).await?;
     apply_window_theme(&app, theme);
     Ok(())
+}
+
+/// Kayıtlı dil; ilk açılışta `None` döner, arayüz sistem diline göre seçip kaydeder.
+#[tauri::command]
+pub async fn get_language(state: State<'_, AppState>) -> Result<Option<Language>, AppError> {
+    with_database(&state, |database| database.language()).await
+}
+
+/// Dil, veritabanına yazılamasa bile bu oturumda geçerli olur.
+#[tauri::command]
+pub async fn set_language(state: State<'_, AppState>, language: Language) -> Result<(), AppError> {
+    language.make_current();
+    with_database(&state, move |database| database.set_language(language)).await
 }
 
 /// Bloklayan veritabanı işini async thread'lerin dışında çalıştırır.

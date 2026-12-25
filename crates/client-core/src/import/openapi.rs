@@ -1,5 +1,7 @@
 //! OpenAPI 3.x ve Swagger 2.0.
 
+use crate::language::text;
+use crate::tr;
 use serde_json::{Map, Value};
 use url::Url;
 
@@ -77,7 +79,10 @@ impl<'a> Converter<'a> {
         }
         folder.folders.retain(|folder| !folder.requests.is_empty());
         if root["webhooks"].is_object() {
-            self.notes.add("Webhook tanımları aktarılmadı");
+            self.notes.add(text(
+                "Webhook tanımları aktarılmadı",
+                "Webhook definitions were not imported",
+            ));
         }
         folder
     }
@@ -88,8 +93,11 @@ impl<'a> Converter<'a> {
             let servers = array(root, "servers");
             if servers.len() > 1 {
                 let others: Vec<_> = servers[1..].iter().map(server_url).collect();
-                self.notes
-                    .add(format!("Diğer sunucu adresleri: {}", others.join(", ")));
+                self.notes.add(tr!(
+                    "Diğer sunucu adresleri: {}",
+                    "Other server addresses: {}",
+                    others.join(", ")
+                ));
             }
             return self.absolute(&servers.first().map_or_else(String::new, server_url));
         }
@@ -119,7 +127,7 @@ impl<'a> Converter<'a> {
             joined.map_or_else(|_| url.to_owned(), String::from)
         } else {
             self.notes
-                .add("Belgede sunucu adresi yok; baseUrl değişkenine servisin adresini yazın");
+                .add(text("Belgede sunucu adresi yok; baseUrl değişkenine servisin adresini yazın", "The document has no server address; set the baseUrl variable to the address of the service"));
             format!("http://localhost/{}", url.trim_start_matches('/'))
         };
         absolute.trim_end_matches('/').to_owned()
@@ -193,8 +201,10 @@ impl<'a> Converter<'a> {
             spec.headers.push(row(true, "Cookie", cookies.join("; ")));
         }
         if operation["callbacks"].is_object() {
-            self.notes
-                .add(format!("{place}: callback tanımları aktarılmadı"));
+            self.notes.add(tr!(
+                "{place}: callback tanımları aktarılmadı",
+                "{place}: callback definitions were not imported"
+            ));
         }
         let name = [&operation["summary"], &operation["operationId"]]
             .iter()
@@ -233,8 +243,9 @@ impl<'a> Converter<'a> {
         let style = parameter["style"].as_str().unwrap_or("form");
         if !self.v2 && style != "form" {
             let name = plain(&parameter["name"]);
-            self.notes.add(format!(
-                "{place}: \"{name}\" parametresinin {style} yazımı desteklenmiyor"
+            self.notes.add(tr!(
+                "{place}: \"{name}\" parametresinin {style} yazımı desteklenmiyor",
+                "{place}: the {style} style of parameter \"{name}\" is not supported"
             ));
         }
         let repeated = if self.v2 {
@@ -427,8 +438,10 @@ impl<'a> Converter<'a> {
                 let text = match sample {
                     Some(Value::String(text)) => text,
                     _ => {
-                        self.notes
-                            .add(format!("{place}: {kind} gövdesi için örnek üretilemedi"));
+                        self.notes.add(tr!(
+                            "{place}: {kind} gövdesi için örnek üretilemedi",
+                            "{place}: no example could be generated for the {kind} body"
+                        ));
                         String::new()
                     }
                 };
@@ -555,8 +568,8 @@ impl<'a> Converter<'a> {
                     delegate: false,
                 },
                 ("oauth2" | "openIdConnect", _) => {
-                    self.notes.add(format!(
-                        "\"{name}\": OAuth 2.0 ile token alma desteklenmiyor; token değişkenine elle girin"
+                    self.notes.add(tr!(
+                        "\"{name}\": OAuth 2.0 ile token alma desteklenmiyor; token değişkenine elle girin", "\"{name}\": obtaining a token with OAuth 2.0 is not supported; enter it in the token variable manually"
                     ));
                     self.bearer()
                 }
@@ -578,8 +591,9 @@ impl<'a> Converter<'a> {
                     }
                 }
                 _ => {
-                    self.notes.add(format!(
-                        "\"{name}\" kimlik doğrulaması desteklenmiyor ({kind} {http})"
+                    self.notes.add(tr!(
+                        "\"{name}\" kimlik doğrulaması desteklenmiyor ({kind} {http})",
+                        "Authentication \"{name}\" is not supported ({kind} {http})"
                     ));
                     continue;
                 }
@@ -587,8 +601,9 @@ impl<'a> Converter<'a> {
             if matches!(spec.auth, Auth::None) {
                 spec.auth = auth;
             } else {
-                self.notes.add(format!(
-                    "{place}: birden çok kimlik doğrulama gerekiyor; \"{name}\" eklenmedi"
+                self.notes.add(tr!(
+                    "{place}: birden çok kimlik doğrulama gerekiyor; \"{name}\" eklenmedi",
+                    "{place}: more than one authentication is required; \"{name}\" was not added"
                 ));
             }
         }
@@ -632,7 +647,10 @@ impl<'a> Converter<'a> {
         });
         found.unwrap_or_else(|| {
             // Başka dosya veya adres kendiliğinden okunmaz.
-            self.notes.add(format!("Çözülemeyen $ref: {reference}"));
+            self.notes.add(tr!(
+                "Çözülemeyen $ref: {reference}",
+                "Unresolved $ref: {reference}"
+            ));
             &Value::Null
         })
     }

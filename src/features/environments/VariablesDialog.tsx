@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { t } from "../../shared/i18n";
 import { saveVariables, type VariableRecord } from "../../shared/ipc";
 import { attempt } from "../../shared/notice";
 import { Modal } from "../../shared/ui/Modal";
@@ -41,27 +42,27 @@ export function VariablesDialog({ workspaceId, initial, onClose }: VariablesDial
   };
 
   return (
-    <Modal title="Değişkenler" confirmLabel="Kaydet" wide onConfirm={() => void attempt(save)} onCancel={onClose}>
+    <Modal title={t("Değişkenler")} confirmLabel={t("Kaydet")} wide onConfirm={() => void attempt(save)} onCancel={onClose}>
       <div className="flex gap-3">
         <label className="flex flex-1 flex-col gap-1.5">
-          <span className="text-muted">Kapsam</span>
+          <span className="text-muted">{t("Kapsam")}</span>
           <select
             className="control"
             value={global ? "global" : "workspace"}
             onChange={(event) => setGlobal(event.target.value === "global")}
           >
-            <option value="workspace">Bu workspace</option>
+            <option value="workspace">{t("Bu workspace")}</option>
             <option value="global">Global</option>
           </select>
         </label>
         <label className="flex flex-1 flex-col gap-1.5">
-          <span className="text-muted">Geçerli olduğu ortam</span>
+          <span className="text-muted">{t("Geçerli olduğu ortam")}</span>
           <select
             className="control"
             value={environmentId ?? ALL}
             onChange={(event) => setEnvironmentId(event.target.value === ALL ? null : event.target.value)}
           >
-            <option value={ALL}>Tüm ortamlar</option>
+            <option value={ALL}>{t("Tüm ortamlar")}</option>
             {environments.map(({ id, name }) => (
               <option key={id} value={id}>
                 {name}
@@ -71,13 +72,14 @@ export function VariablesDialog({ workspaceId, initial, onClose }: VariablesDial
         </label>
       </div>
       <p className="text-muted">
-        Aynı adda workspace değeri globali, ortama özel değer de tüm ortamlar için olanı ezer. Adı token veya parola
-        gibi olan değişkenler kendiliğinden gizli kaydedilir.
+        {t(
+          "Aynı adda workspace değeri globali, ortama özel değer de tüm ortamlar için olanı ezer. Adı token veya parola gibi olan değişkenler kendiliğinden gizli kaydedilir.",
+        )}
       </p>
       <div className="max-h-[50vh] overflow-auto p-0.5">
         <RowList
           key={`${String(global)}-${environmentId}`}
-          noun="Değişken"
+          noun={t("Değişken")}
           rows={records.filter(inScope)}
           empty={empty}
           onChange={(rows) =>
@@ -89,9 +91,9 @@ export function VariablesDialog({ workspaceId, initial, onClose }: VariablesDial
           renderValue={(record, label, update) => (
             <>
               <input
-                aria-label={`${label} değeri`}
+                aria-label={t("{label} değeri", { label })}
                 type={record.secret ? "password" : "text"}
-                placeholder={record.secret && record.value === null ? "Kayıtlı; değiştirmek için yazın" : "Değer"}
+                placeholder={record.secret && record.value === null ? t("Kayıtlı; değiştirmek için yazın") : t("Değer")}
                 className="control flex-2 font-mono"
                 autoComplete="off"
                 spellCheck={false}
@@ -101,12 +103,12 @@ export function VariablesDialog({ workspaceId, initial, onClose }: VariablesDial
               <label className="flex items-center gap-1.5 text-muted">
                 <input
                   type="checkbox"
-                  aria-label={`${label} gizli`}
+                  aria-label={t("{label} gizli", { label })}
                   className="size-4 accent-accent"
                   checked={record.secret}
                   onChange={(event) => update({ secret: event.target.checked })}
                 />
-                Gizli
+                {t("Gizli")}
               </label>
             </>
           )}

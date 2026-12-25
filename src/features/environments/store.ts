@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { create } from "zustand";
+import { t, type Text } from "../../shared/i18n";
 import {
   type Environment,
   type Layer,
@@ -9,7 +10,7 @@ import {
   type VariablePreview,
 } from "../../shared/ipc";
 
-const LAYERS: Record<Layer, string> = {
+const LAYERS: Record<Layer, Text> = {
   workspace_environment: "Workspace, seçili ortam",
   workspace: "Workspace, tüm ortamlar",
   global_environment: "Global, seçili ortam",
@@ -55,10 +56,10 @@ export interface Description {
 
 export function describe(previews: Previews, name: string): Description {
   const found = previews.get(name);
-  if (!found) return { text: "Tanımsız", layer: null, problem: true };
-  const layer = LAYERS[found.layer];
+  if (!found) return { text: t("Tanımsız"), layer: null, problem: true };
+  const layer = t(LAYERS[found.layer]);
   if (found.error !== null) return { text: found.error, layer, problem: true };
-  return { text: found.value === "" ? "(boş)" : found.value, layer, problem: false };
+  return { text: found.value === "" ? t("(boş)") : found.value, layer, problem: false };
 }
 
 /** Kod düzenleyicisinin ipucunda gösterilen tek satırlık açıklama. */

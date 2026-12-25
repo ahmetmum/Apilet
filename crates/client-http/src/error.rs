@@ -1,4 +1,6 @@
 use client_auth::AuthError;
+use client_core::language::text;
+use client_core::tr;
 use client_core::{AppError, ErrorCode};
 
 /// Mesajlar kullanıcıya gösterilir. URL ve header değerleri sır taşıyabileceği için eklenmez.
@@ -6,25 +8,28 @@ use client_core::{AppError, ErrorCode};
 pub enum HttpError {
     #[error("{0}")]
     InvalidRequest(String),
-    #[error("İstek iptal edildi")]
+    #[error("{}", text("İstek iptal edildi", "The request was cancelled"))]
     Cancelled,
-    #[error("Zaman aşımı: istek {0} ms içinde tamamlanmadı")]
+    #[error("{}", tr!("Zaman aşımı: istek {} ms içinde tamamlanmadı", "Timeout: the request did not finish within {} ms", .0))]
     Timeout(u32),
-    #[error("Bağlantı hatası: {0}")]
+    #[error("{}", tr!("Bağlantı hatası: {}", "Connection error: {}", .0))]
     Network(String),
-    #[error("TLS hatası: {0}")]
+    #[error("{}", tr!("TLS hatası: {}", "TLS error: {}", .0))]
     Tls(String),
     #[error("{0}")]
     Redirect(String),
     #[error(transparent)]
     Auth(#[from] AuthError),
-    #[error("Yanıt geçici dosyaya yazılamadı veya okunamadı: {0}")]
+    #[error("{}", tr!("Yanıt geçici dosyaya yazılamadı veya okunamadı: {}", "The response could not be written to or read from the temporary file: {}", .0))]
     Body(#[from] std::io::Error),
-    #[error("Belge alınamadı: {0}")]
+    #[error("{}", tr!("Belge alınamadı: {}", "The document could not be fetched: {}", .0))]
     Document(String),
-    #[error("Bu yanıt artık açık değil")]
+    #[error(
+        "{}",
+        text("Bu yanıt artık açık değil", "This response is no longer open")
+    )]
     ResponseGone,
-    #[error("Beklenmeyen hata: {0}")]
+    #[error("{}", tr!("Beklenmeyen hata: {}", "Unexpected error: {}", .0))]
     Internal(String),
 }
 

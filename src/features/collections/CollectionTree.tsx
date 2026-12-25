@@ -1,5 +1,6 @@
 import { ChevronDown, ChevronRight, FolderClosed, FolderTree, Library, Plus } from "lucide-react";
 import { type DragEvent, type ReactNode, useState } from "react";
+import { t } from "../../shared/i18n";
 import {
   createCollection,
   createFolder,
@@ -38,29 +39,29 @@ const applyMove = (move: Move | null) => {
 
 const rename = (node: NodeRef, initial: string) =>
   attempt(async () => {
-    const name = await prompt({ title: "Yeniden adlandır", label: "Ad", action: "Kaydet", initial });
+    const name = await prompt({ title: t("Yeniden adlandır"), label: t("Ad"), action: t("Kaydet"), initial });
     if (name !== null) await change(() => renameNode(node, name));
   });
 
 const remove = (node: NodeRef, name: string) =>
   attempt(async () => {
     const accepted = await confirm({
-      title: `"${name}" silinsin mi?`,
-      text: node.kind === "request" ? "Bu işlem geri alınamaz." : "İçindekiler de silinir. Bu işlem geri alınamaz.",
-      action: "Sil",
+      title: t('"{name}" silinsin mi?', { name }),
+      text: node.kind === "request" ? t("Bu işlem geri alınamaz.") : t("İçindekiler de silinir. Bu işlem geri alınamaz."),
+      action: t("Sil"),
     });
     if (accepted) await change(() => deleteNode(node));
   });
 
 const addFolder = (place: Placement) =>
   attempt(async () => {
-    const name = await prompt({ title: "Yeni klasör", label: "Ad", action: "Oluştur" });
+    const name = await prompt({ title: t("Yeni klasör"), label: t("Ad"), action: t("Oluştur") });
     if (name !== null) await change(() => createFolder(place, name));
   });
 
 const addRequest = (place: Placement) =>
   attempt(async () => {
-    const name = await prompt({ title: "Yeni istek", label: "Ad", action: "Oluştur" });
+    const name = await prompt({ title: t("Yeni istek"), label: t("Ad"), action: t("Oluştur") });
     if (name === null) return;
     const id = await createRequest(place, name, emptySpec);
     await useLibrary.getState().refreshTree();
@@ -84,7 +85,7 @@ export function CollectionTree() {
 
   const addCollection = () =>
     attempt(async () => {
-      const name = await prompt({ title: "Yeni koleksiyon", label: "Ad", action: "Oluştur" });
+      const name = await prompt({ title: t("Yeni koleksiyon"), label: t("Ad"), action: t("Oluştur") });
       if (name !== null) await change(() => createCollection(current.id, name));
     });
 
@@ -128,21 +129,21 @@ export function CollectionTree() {
       >
         {content}
         <Menu
-          label={`${name} işlemleri`}
+          label={t("{name} işlemleri", { name })}
           items={[
             ...extra,
-            { label: "Yeniden adlandır…", onSelect: () => void rename(node, name) },
+            { label: t("Yeniden adlandır…"), onSelect: () => void rename(node, name) },
             {
-              label: "Yukarı taşı",
+              label: t("Yukarı taşı"),
               disabled: shift(tree, node, -1) === null,
               onSelect: () => applyMove(shift(tree, node, -1)),
             },
             {
-              label: "Aşağı taşı",
+              label: t("Aşağı taşı"),
               disabled: shift(tree, node, 1) === null,
               onSelect: () => applyMove(shift(tree, node, 1)),
             },
-            { label: "Sil…", danger: true, onSelect: () => void remove(node, name) },
+            { label: t("Sil…"), danger: true, onSelect: () => void remove(node, name) },
           ]}
         />
       </div>
@@ -170,12 +171,12 @@ export function CollectionTree() {
             <span className="truncate">{name}</span>
           </button>,
           [
-            { label: "İstek ekle…", onSelect: () => void addRequest(inside) },
-            { label: "Klasör ekle…", onSelect: () => void addFolder(inside) },
+            { label: t("İstek ekle…"), onSelect: () => void addRequest(inside) },
+            { label: t("Klasör ekle…"), onSelect: () => void addFolder(inside) },
             ...(node.kind === "collection"
               ? [
                   {
-                    label: "Dışa aktar…",
+                    label: t("Dışa aktar…"),
                     onSelect: () => void attempt(() => exportCollection(current.id, node.id)),
                   },
                 ]
@@ -220,10 +221,10 @@ export function CollectionTree() {
     <div className="flex h-full flex-col gap-2">
       <button type="button" className="button self-start" onClick={() => void addCollection()}>
         <Plus aria-hidden className="size-4" />
-        Koleksiyon
+        {t("Koleksiyon")}
       </button>
       {tree.collections.length === 0 ? (
-        <EmptyState icon={FolderTree} title="Koleksiyon yok" description="Ctrl+S ile kaydettiğiniz istekler burada durur." />
+        <EmptyState icon={FolderTree} title={t("Koleksiyon yok")} description={t("Ctrl+S ile kaydettiğiniz istekler burada durur.")} />
       ) : (
         <ul>
           {tree.collections.map(({ id, name }) =>

@@ -1,3 +1,4 @@
+import { t } from "../../shared/i18n";
 import type { Body, MultipartPart } from "../../shared/ipc";
 import { CodeEditor } from "../../shared/ui/CodeEditor";
 import { FileInput } from "../../shared/ui/FileInput";
@@ -6,10 +7,10 @@ import { useDescribeVariable } from "../environments/store";
 import { FieldList } from "./FieldList";
 import { RowList } from "./RowList";
 
-const TYPES: { value: Body["type"]; label: string }[] = [
-  { value: "none", label: "Yok" },
+const types = (): { value: Body["type"]; label: string }[] => [
+  { value: "none", label: t("Yok") },
   { value: "json", label: "JSON" },
-  { value: "text", label: "Metin" },
+  { value: "text", label: t("Metin") },
   { value: "form", label: "Form (urlencoded)" },
   { value: "multipart", label: "Multipart" },
 ];
@@ -42,12 +43,12 @@ export function BodyEditor({ body, onChange }: BodyEditorProps) {
   return (
     <div className="flex h-full flex-col gap-3">
       <select
-        aria-label="Gövde türü"
+        aria-label={t("Gövde türü")}
         className="control self-start"
         value={body.type}
         onChange={(event) => onChange(convert(body, event.target.value as Body["type"]))}
       >
-        {TYPES.map(({ value, label }) => (
+        {types().map(({ value, label }) => (
           <option key={value} value={value}>
             {label}
           </option>
@@ -56,7 +57,7 @@ export function BodyEditor({ body, onChange }: BodyEditorProps) {
       {(body.type === "json" || body.type === "text") && (
         <div className="min-h-0 flex-1">
           <CodeEditor
-            label="İstek gövdesi"
+            label={t("İstek gövdesi")}
             language={body.type}
             value={body.text}
             describeVariable={describe}
@@ -65,18 +66,18 @@ export function BodyEditor({ body, onChange }: BodyEditorProps) {
         </div>
       )}
       {body.type === "form" && (
-        <FieldList noun="Alan" fields={body.fields} onChange={(fields) => onChange({ ...body, fields })} />
+        <FieldList noun={t("Alan")} fields={body.fields} onChange={(fields) => onChange({ ...body, fields })} />
       )}
       {body.type === "multipart" && (
         <RowList
-          noun="Parça"
+          noun={t("Parça")}
           rows={body.parts}
           empty={EMPTY_PART}
           onChange={(parts) => onChange({ ...body, parts })}
           renderValue={({ value }, label, update) => (
             <>
               <select
-                aria-label={`${label} türü`}
+                aria-label={t("{label} türü", { label })}
                 className="control"
                 value={value.type}
                 onChange={(event) =>
@@ -88,19 +89,19 @@ export function BodyEditor({ body, onChange }: BodyEditorProps) {
                   })
                 }
               >
-                <option value="text">Metin</option>
-                <option value="file">Dosya</option>
+                <option value="text">{t("Metin")}</option>
+                <option value="file">{t("Dosya")}</option>
               </select>
               {value.type === "file" ? (
                 <FileInput
-                  label={`${label} dosyası`}
+                  label={t("{label} dosyası", { label })}
                   path={value.path}
                   onChange={(path) => update({ value: { type: "file", path } })}
                 />
               ) : (
                 <TemplateInput
-                  aria-label={`${label} değeri`}
-                  placeholder="Değer"
+                  aria-label={t("{label} değeri", { label })}
+                  placeholder={t("Değer")}
                   className="control flex-2 font-mono"
                   autoComplete="off"
                   spellCheck={false}

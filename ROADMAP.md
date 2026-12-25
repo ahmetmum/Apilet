@@ -17,6 +17,7 @@ src/
     workspaces/  collections/  request/  response/
     environments/  history/  settings/
   shared/
+    i18n/           # t() ve İngilizce sözlük
     ipc/            # tek invoke noktası ve üretilen tipler
     ui/             # ortak bileşenler
 ```
@@ -35,6 +36,7 @@ Bağımlılık yönü: `src-tauri` -> `client-http`, `client-auth`, `client-stor
 | TLS | Windows sertifika deposu, isteğe bağlı ek CA dosyası; doğrulama istek başına kapatılabilir |
 | Sırlar | AES-256-GCM; ana anahtar işletim sisteminin kasasında |
 | WebView2 | `webviewInstallMode: offlineInstaller` |
+| Dil | Türkçe ve İngilizce, yeni bağımlılık olmadan. Kaynak metin Türkçedir: React'te `t("…")` ve `shared/i18n/en.ts`, Rust'ta `tr!("…", "…")` |
 | HTML önizleme | Script'i kapalı, sandbox'lı iframe |
 
 ### Değişken önceliği
@@ -310,6 +312,18 @@ uygulama penceresinde denenmedi, Faz 5 bellek ve açılış ölçümü yapılmad
 - cURL komutu URL kutusuna yapıştırılır (Bash ve cmd yazımı). Kopyalanan komut Bash
   içindir; sırlar, açıkça istenmedikçe maskelidir.
 - `Ctrl+K` açık workspace'te ad, yöntem, adres ve klasör yolunda arar.
+
+### Arayüz dili
+
+- [x] İngilizce arayüz ve üst çubukta dil seçici (2026-12-25, istek üzerine eklendi)
+
+- İlk açılışta sistem dili Türkçeyse Türkçe, değilse İngilizce seçilir ve kaydedilir.
+- Rust'ın ürettiği hata ve içe aktarma mesajları da seçili dildedir. Ekranda duran eski bir
+  mesaj, dil değişince çevrilmez.
+- Kullanıcının verdiği adlar ve dosya biçimleri dilden etkilenmez.
+- Sözlükte karşılığı olmayan metin derleme hatası verir.
+- İki dil, arayüzün örnek veriyle çalışan halinde tarayıcıda gözden geçirildi; gerçek uygulama
+  penceresinde denenmedi.
 
 ### Sonrası
 

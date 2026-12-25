@@ -1,5 +1,6 @@
 import { Braces } from "lucide-react";
 import { useState } from "react";
+import { t } from "../../shared/i18n";
 import { deleteEnvironment, type Environment, listVariables, type VariableRecord } from "../../shared/ipc";
 import { attempt } from "../../shared/notice";
 import { confirm } from "../../shared/ui/dialogs";
@@ -20,9 +21,9 @@ export function EnvironmentBar() {
 
   const remove = async (environment: Environment) => {
     const accepted = await confirm({
-      title: `"${environment.name}" silinsin mi?`,
-      text: "Ortam bütün workspace'lerden kalkar, ona özel değişkenler de silinir. Bu işlem geri alınamaz.",
-      action: "Sil",
+      title: t('"{name}" silinsin mi?', { name: environment.name }),
+      text: t("Ortam bütün workspace'lerden kalkar, ona özel değişkenler de silinir. Bu işlem geri alınamaz."),
+      action: t("Sil"),
     });
     if (!accepted) return;
     await deleteEnvironment(environment.id);
@@ -30,14 +31,14 @@ export function EnvironmentBar() {
   };
 
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex min-w-0 items-center gap-1.5">
       <span
         aria-hidden
         className="size-3 rounded-full border border-line"
         style={active ? { backgroundColor: active.color } : undefined}
       />
       <select
-        aria-label="Ortam"
+        aria-label={t("Ortam")}
         className="control w-40"
         style={active ? { borderColor: active.color } : undefined}
         value={active?.id ?? NONE}
@@ -45,7 +46,7 @@ export function EnvironmentBar() {
           void attempt(() => select(event.target.value === NONE ? null : event.target.value))
         }
       >
-        <option value={NONE}>Ortam yok</option>
+        <option value={NONE}>{t("Ortam yok")}</option>
         {environments.map(({ id, name }) => (
           <option key={id} value={id}>
             {name}
@@ -53,12 +54,12 @@ export function EnvironmentBar() {
         ))}
       </select>
       <Menu
-        label="Ortam işlemleri"
+        label={t("Ortam işlemleri")}
         items={[
-          { label: "Yeni ortam…", onSelect: () => setEditing({ environment: null }) },
-          { label: "Düzenle…", disabled: !active, onSelect: () => setEditing({ environment: active }) },
+          { label: t("Yeni ortam…"), onSelect: () => setEditing({ environment: null }) },
+          { label: t("Düzenle…"), disabled: !active, onSelect: () => setEditing({ environment: active }) },
           {
-            label: "Sil…",
+            label: t("Sil…"),
             danger: true,
             disabled: !active,
             onSelect: () => void attempt(async () => active && remove(active)),
@@ -71,7 +72,7 @@ export function EnvironmentBar() {
         onClick={() => void attempt(async () => setVariables(await listVariables(workspaceId)))}
       >
         <Braces aria-hidden className="size-4" />
-        Değişkenler
+        {t("Değişkenler")}
       </button>
       {editing && <EnvironmentDialog environment={editing.environment} onClose={() => setEditing(null)} />}
       {variables && (

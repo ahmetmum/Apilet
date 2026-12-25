@@ -1,16 +1,17 @@
 import { useState } from "react";
+import { t } from "../../shared/i18n";
 import { createEnvironment, type Environment, updateEnvironment } from "../../shared/ipc";
 import { attempt } from "../../shared/notice";
 import { Modal } from "../../shared/ui/Modal";
 import { useEnvironments } from "./store";
 
-const COLORS = [
-  { value: "#15803d", label: "Yeşil" },
-  { value: "#1d4ed8", label: "Mavi" },
-  { value: "#7e22ce", label: "Mor" },
-  { value: "#c2410c", label: "Turuncu" },
-  { value: "#b91c1c", label: "Kırmızı" },
-  { value: "#64748b", label: "Gri" },
+const colors = () => [
+  { value: "#15803d", label: t("Yeşil") },
+  { value: "#1d4ed8", label: t("Mavi") },
+  { value: "#7e22ce", label: t("Mor") },
+  { value: "#c2410c", label: t("Turuncu") },
+  { value: "#b91c1c", label: t("Kırmızı") },
+  { value: "#64748b", label: t("Gri") },
 ];
 
 interface EnvironmentDialogProps {
@@ -34,19 +35,19 @@ export function EnvironmentDialog({ environment, onClose }: EnvironmentDialogPro
 
   return (
     <Modal
-      title={environment ? "Ortamı düzenle" : "Yeni ortam"}
-      confirmLabel="Kaydet"
+      title={environment ? t("Ortamı düzenle") : t("Yeni ortam")}
+      confirmLabel={t("Kaydet")}
       confirmDisabled={name.trim() === ""}
       onConfirm={() => void attempt(save)}
       onCancel={onClose}
     >
       <label className="flex flex-col gap-1.5">
-        <span className="text-muted">Ad</span>
+        <span className="text-muted">{t("Ad")}</span>
         <input autoFocus className="control" value={name} onChange={(event) => setName(event.target.value)} />
       </label>
       <fieldset className="flex gap-2">
-        <legend className="mb-1.5 text-muted">Renk</legend>
-        {COLORS.map(({ value, label }) => (
+        <legend className="mb-1.5 text-muted">{t("Renk")}</legend>
+        {colors().map(({ value, label }) => (
           <label
             key={value}
             title={label}

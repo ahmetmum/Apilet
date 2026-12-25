@@ -1,3 +1,4 @@
+import { t } from "../../shared/i18n";
 import { errorMessage, saveTabs } from "../../shared/ipc";
 import { notify } from "../../shared/notice";
 import { toTabStates, useTabs } from "./store";
@@ -18,7 +19,7 @@ export function flushTabs(): Promise<void> {
   const states = toTabStates(tabs, activeId);
   queue = queue
     .then(() => saveTabs(workspaceId, states))
-    .catch((error: unknown) => notify(`Sekmeler kaydedilemedi: ${errorMessage(error)}`));
+    .catch((error: unknown) => notify(t("Sekmeler kaydedilemedi: {error}", { error: errorMessage(error) })));
   return queue;
 }
 

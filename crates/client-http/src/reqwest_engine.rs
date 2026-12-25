@@ -1,3 +1,5 @@
+use client_core::language::text;
+use client_core::tr;
 use std::error::Error;
 use std::path::Path;
 use std::sync::Arc;
@@ -29,7 +31,9 @@ impl ReqwestEngine {
             Proxy::None => builder.no_proxy(),
             Proxy::Custom { url } => {
                 let proxy = reqwest::Proxy::all(url.trim()).map_err(|_| {
-                    HttpError::InvalidRequest("Vekil sunucu adresi geçersiz".into())
+                    HttpError::InvalidRequest(
+                        text("Vekil sunucu adresi geçersiz", "Invalid proxy address").into(),
+                    )
                 })?;
                 builder.no_proxy().proxy(proxy)
             }
@@ -50,8 +54,9 @@ impl ReqwestEngine {
 
 fn load_certificates(path: &Path) -> Result<Vec<Certificate>, HttpError> {
     let invalid = |reason: String| {
-        HttpError::InvalidRequest(format!(
+        HttpError::InvalidRequest(tr!(
             "CA dosyası okunamadı ({}): {reason}",
+            "The CA file could not be read ({}): {reason}",
             path.display()
         ))
     };
@@ -61,9 +66,19 @@ fn load_certificates(path: &Path) -> Result<Vec<Certificate>, HttpError> {
     } else {
         Certificate::from_der(&data).map(|certificate| vec![certificate])
     }
-    .map_err(|_| invalid("geçerli bir PEM veya DER sertifikası değil".into()))?;
+    .map_err(|_| {
+        invalid(
+            text(
+                "geçerli bir PEM veya DER sertifikası değil",
+                "not a valid PEM or DER certificate",
+            )
+            .into(),
+        )
+    })?;
     if certificates.is_empty() {
-        return Err(invalid("dosyada sertifika yok".into()));
+        return Err(invalid(
+            text("dosyada sertifika yok", "the file contains no certificate").into(),
+        ));
     }
     Ok(certificates)
 }
@@ -137,8 +152,9 @@ async fn build_form(parts: Vec<HopPart>) -> Result<Form, HttpError> {
             HopPart::Text { name, value } => form.text(name, value),
             HopPart::File { name, path } => {
                 let file = Part::file(&path).await.map_err(|error| {
-                    HttpError::InvalidRequest(format!(
+                    HttpError::InvalidRequest(tr!(
                         "Dosya okunamadı ({}): {error}",
+                        "The file could not be read ({}): {error}",
                         path.display()
                     ))
                 })?;

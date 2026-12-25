@@ -1,5 +1,6 @@
 import { Save, Send, X } from "lucide-react";
 import { useState } from "react";
+import { t } from "../../shared/i18n";
 import { parseCurl } from "../../shared/ipc";
 import { attempt, notify } from "../../shared/notice";
 import { Menu } from "../../shared/ui/Menu";
@@ -12,7 +13,7 @@ const METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"];
 async function openCurl(command: string) {
   const { spec, notes } = await parseCurl(command);
   useTabs.getState().openSpec(spec);
-  if (notes.length > 0) notify(`cURL aktarıldı. ${notes.join("; ")}`);
+  if (notes.length > 0) notify(t("cURL aktarıldı. {notes}", { notes: notes.join("; ") }));
 }
 
 export function UrlBar({ tab: { spec, sendingId }, onSave }: { tab: Tab; onSave: () => void }) {
@@ -34,7 +35,7 @@ export function UrlBar({ tab: { spec, sendingId }, onSave }: { tab: Tab; onSave:
       <TemplateInput
         aria-label="URL"
         className="control flex-1 font-mono"
-        placeholder="https://sunucu/yol veya cURL komutu"
+        placeholder={t("https://sunucu/yol veya cURL komutu")}
         autoComplete="off"
         spellCheck={false}
         value={spec.url}
@@ -57,23 +58,23 @@ export function UrlBar({ tab: { spec, sendingId }, onSave }: { tab: Tab; onSave:
           onClick={() => void send()}
         >
           <Send aria-hidden className="size-4" />
-          Gönder
+          {t("Gönder")}
         </button>
       ) : (
         <button type="button" className="button w-24" onClick={cancel}>
           <X aria-hidden className="size-4" />
-          İptal
+          {t("İptal")}
         </button>
       )}
-      <button type="button" title="Kaydet (Ctrl+S)" className="button" onClick={onSave}>
+      <button type="button" title={t("Kaydet (Ctrl+S)")} className="button" onClick={onSave}>
         <Save aria-hidden className="size-4" />
-        Kaydet
+        {t("Kaydet")}
       </button>
       <Menu
-        label="İstek işlemleri"
+        label={t("İstek işlemleri")}
         items={[
           {
-            label: "cURL olarak kopyala…",
+            label: t("cURL olarak kopyala…"),
             disabled: spec.url.trim() === "",
             onSelect: () => setCopying(true),
           },

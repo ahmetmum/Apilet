@@ -1,7 +1,9 @@
 //! `spec_json` biçimi: sırlar ayrılır, şifrelenip `secrets` tablosuna konur.
 
+use client_core::language::text;
 use client_core::request::RequestSpec;
 use client_core::secrets::{restore_secrets, take_secrets};
+use client_core::tr;
 use rusqlite::{Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
@@ -80,7 +82,11 @@ fn decode(json: &str) -> Result<StoredSpec, StorageError> {
     let stored: StoredSpec = serde_json::from_str(json).map_err(invalid)?;
     if stored.version > VERSION {
         return Err(StorageError::InvalidSpec(
-            "daha yeni bir Apilet sürümüyle kaydedilmiş".into(),
+            text(
+                "daha yeni bir Apilet sürümüyle kaydedilmiş",
+                "saved with a newer version of Apilet",
+            )
+            .into(),
         ));
     }
     Ok(stored)
@@ -145,5 +151,10 @@ pub(crate) fn delete_orphan_secrets(connection: &Connection) -> Result<(), Stora
 
 fn invalid(error: serde_json::Error) -> StorageError {
     // Hata metni alan değerini içerebilir; yalnızca konumu yazılır.
-    StorageError::InvalidSpec(format!("satır {}, sütun {}", error.line(), error.column()))
+    StorageError::InvalidSpec(tr!(
+        "satır {}, sütun {}",
+        "line {}, column {}",
+        error.line(),
+        error.column()
+    ))
 }

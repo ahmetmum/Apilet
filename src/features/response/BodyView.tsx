@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { t } from "../../shared/i18n";
 import { errorMessage, formattedJson, readBody, type ResponseSummary } from "../../shared/ipc";
 import { CodeEditor } from "../../shared/ui/CodeEditor";
 import { formatBytes } from "../../shared/format";
@@ -10,18 +11,18 @@ interface BodyViewProps {
 
 export function BodyView({ id, response }: BodyViewProps) {
   const [mode, setMode] = useState<"json" | "raw">(response.kind === "json" ? "json" : "raw");
-  if (response.kind === "empty") return <p className="text-muted">Yanıtın gövdesi boş.</p>;
+  if (response.kind === "empty") return <p className="text-muted">{t("Yanıtın gövdesi boş.")}</p>;
   if (response.kind === "not_stored") {
-    return <p className="text-muted">Gövde geçmişe kaydedilmedi ({formatBytes(response.size_bytes)}).</p>;
+    return <p className="text-muted">{t("Gövde geçmişe kaydedilmedi ({size}).", { size: formatBytes(response.size_bytes) })}</p>;
   }
   if (response.kind === "binary") {
-    return <p className="text-muted">İkili yanıt ({formatBytes(response.size_bytes)}); metin olarak gösterilemiyor.</p>;
+    return <p className="text-muted">{t("İkili yanıt ({size}); metin olarak gösterilemiyor.", { size: formatBytes(response.size_bytes) })}</p>;
   }
   return (
     <div className="flex h-full flex-col gap-2">
       {response.kind === "json" && (
         <fieldset className="flex gap-4">
-          <legend className="sr-only">Gövde görünümü</legend>
+          <legend className="sr-only">{t("Gövde görünümü")}</legend>
           {(["json", "raw"] as const).map((value) => (
             <label key={value} className="flex items-center gap-1.5">
               <input
@@ -31,7 +32,7 @@ export function BodyView({ id, response }: BodyViewProps) {
                 checked={mode === value}
                 onChange={() => setMode(value)}
               />
-              {value === "json" ? "JSON" : "Ham"}
+              {value === "json" ? "JSON" : t("Ham")}
             </label>
           ))}
         </fieldset>
@@ -46,7 +47,7 @@ function JsonBody({ id }: { id: string }) {
   if (error !== null) return <p role="alert">{error}</p>;
   return (
     <div className="min-h-0 flex-1">
-      <CodeEditor label="Yanıt gövdesi" language="json" value={value ?? ""} />
+      <CodeEditor label={t("Yanıt gövdesi")} language="json" value={value ?? ""} />
     </div>
   );
 }
@@ -69,7 +70,7 @@ function RawBody({ id, size }: { id: string; size: number }) {
             disabled={offsets.length === 1}
             onClick={() => setOffsets(offsets.slice(0, -1))}
           >
-            Önceki parça
+            {t("Önceki parça")}
           </button>
           <button
             type="button"
@@ -77,7 +78,7 @@ function RawBody({ id, size }: { id: string; size: number }) {
             disabled={next === null}
             onClick={() => next !== null && setOffsets([...offsets, next])}
           >
-            Sonraki parça
+            {t("Sonraki parça")}
           </button>
           <span className="text-muted">
             {formatBytes(offset)} – {formatBytes(next ?? size)} / {formatBytes(size)}
@@ -85,7 +86,7 @@ function RawBody({ id, size }: { id: string; size: number }) {
         </div>
       )}
       <div className="min-h-0 flex-1">
-        <CodeEditor label="Yanıt gövdesi" language="text" value={value?.text ?? ""} />
+        <CodeEditor label={t("Yanıt gövdesi")} language="text" value={value?.text ?? ""} />
       </div>
     </>
   );

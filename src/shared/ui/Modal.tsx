@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useId, useRef } from "react";
+import { t } from "../i18n";
 import { useNotice } from "../notice";
 
 interface ModalProps {
@@ -50,7 +51,7 @@ export function Modal({ title, confirmLabel, danger, confirmDisabled, wide, info
       <div className="mt-5 flex justify-end gap-2">
         {!informative && (
           <button type="button" className="button" onClick={onCancel}>
-            Vazgeç
+            {t("Vazgeç")}
           </button>
         )}
         <button

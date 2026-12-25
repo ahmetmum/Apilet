@@ -1,9 +1,10 @@
+import { t } from "../../shared/i18n";
 import type { ApiKeyPlacement, Auth } from "../../shared/ipc";
 import { LabeledRow } from "../../shared/ui/LabeledRow";
 import { TemplateInput } from "../environments/TemplateInput";
 
-const TYPES: { value: Auth["type"]; label: string }[] = [
-  { value: "none", label: "Yok" },
+const types = (): { value: Auth["type"]; label: string }[] => [
+  { value: "none", label: t("Yok") },
   { value: "basic", label: "Basic" },
   { value: "bearer", label: "Bearer" },
   { value: "api_key", label: "API key" },
@@ -57,13 +58,13 @@ interface AuthEditorProps {
 export function AuthEditor({ auth, onChange }: AuthEditorProps) {
   return (
     <div className="flex flex-col gap-3">
-      <LabeledRow label="Yöntem">
+      <LabeledRow label={t("Yöntem")}>
         <select
           className="control"
           value={auth.type}
           onChange={(event) => onChange(initial(event.target.value as Auth["type"]))}
         >
-          {TYPES.map(({ value, label }) => (
+          {types().map(({ value, label }) => (
             <option key={value} value={value}>
               {label}
             </option>
@@ -73,12 +74,12 @@ export function AuthEditor({ auth, onChange }: AuthEditorProps) {
       {auth.type === "basic" && (
         <>
           <TextRow
-            label="Kullanıcı adı"
+            label={t("Kullanıcı adı")}
             value={auth.username}
             onChange={(username) => onChange({ ...auth, username })}
           />
           <TextRow
-            label="Parola"
+            label={t("Parola")}
             secret
             value={auth.password}
             onChange={(password) => onChange({ ...auth, password })}
@@ -90,30 +91,30 @@ export function AuthEditor({ auth, onChange }: AuthEditorProps) {
       )}
       {auth.type === "api_key" && (
         <>
-          <TextRow label="Ad" value={auth.name} onChange={(name) => onChange({ ...auth, name })} />
-          <TextRow label="Değer" secret value={auth.value} onChange={(value) => onChange({ ...auth, value })} />
-          <LabeledRow label="Yer">
+          <TextRow label={t("Ad")} value={auth.name} onChange={(name) => onChange({ ...auth, name })} />
+          <TextRow label={t("Değer")} secret value={auth.value} onChange={(value) => onChange({ ...auth, value })} />
+          <LabeledRow label={t("Yer")}>
             <select
               className="control"
               value={auth.placement}
               onChange={(event) => onChange({ ...auth, placement: event.target.value as ApiKeyPlacement })}
             >
               <option value="header">Header</option>
-              <option value="query">URL parametresi</option>
+              <option value="query">{t("URL parametresi")}</option>
             </select>
           </LabeledRow>
         </>
       )}
       {auth.type === "kerberos" && (
         <>
-          <p className="text-muted">Mevcut Windows oturumu kullanılır; parola istenmez.</p>
+          <p className="text-muted">{t("Mevcut Windows oturumu kullanılır; parola istenmez.")}</p>
           <TextRow
             label="SPN"
             placeholder="HTTP/<host>"
             value={auth.spn ?? ""}
             onChange={(spn) => onChange({ ...auth, spn: spn === "" ? null : spn })}
           />
-          <LabeledRow label="Delegasyona izin ver">
+          <LabeledRow label={t("Delegasyona izin ver")}>
             <input
               type="checkbox"
               className="size-4 accent-accent"
@@ -122,7 +123,7 @@ export function AuthEditor({ auth, onChange }: AuthEditorProps) {
             />
           </LabeledRow>
           {auth.delegate && (
-            <p className="text-warn">Sunucu, kimliğinizle başka servislere erişebilir. Yalnızca güvendiğiniz sunucuda açın.</p>
+            <p className="text-warn">{t("Sunucu, kimliğinizle başka servislere erişebilir. Yalnızca güvendiğiniz sunucuda açın.")}</p>
           )}
         </>
       )}

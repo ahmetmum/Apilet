@@ -1,11 +1,12 @@
 import { Monitor, Moon, Sun } from "lucide-react";
+import { t } from "../../shared/i18n";
 import type { ThemePreference } from "../../shared/ipc";
 
-const OPTIONS = [
-  { value: "system", label: "Sistem teması", icon: Monitor },
-  { value: "light", label: "Açık tema", icon: Sun },
-  { value: "dark", label: "Koyu tema", icon: Moon },
-] as const satisfies readonly { value: ThemePreference; label: string; icon: typeof Sun }[];
+const options = (): { value: ThemePreference; label: string; icon: typeof Sun }[] => [
+  { value: "system", label: t("Sistem teması"), icon: Monitor },
+  { value: "light", label: t("Açık tema"), icon: Sun },
+  { value: "dark", label: t("Koyu tema"), icon: Moon },
+];
 
 interface ThemeSwitcherProps {
   value: ThemePreference;
@@ -15,8 +16,8 @@ interface ThemeSwitcherProps {
 export function ThemeSwitcher({ value, onChange }: ThemeSwitcherProps) {
   return (
     <fieldset className="flex rounded-md border border-line p-0.5">
-      <legend className="sr-only">Tema</legend>
-      {OPTIONS.map(({ value: option, label, icon: Icon }) => (
+      <legend className="sr-only">{t("Tema")}</legend>
+      {options().map(({ value: option, label, icon: Icon }) => (
         <label
           key={option}
           title={label}

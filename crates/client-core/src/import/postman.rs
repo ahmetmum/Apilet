@@ -1,5 +1,7 @@
 //! Postman Collection v2.1 (ve aynı yapıdaki v2.0).
 
+use crate::language::text;
+use crate::tr;
 use std::collections::HashMap;
 
 use serde_json::Value;
@@ -13,7 +15,10 @@ use crate::template::references;
 
 pub(super) fn convert(root: &Value) -> Imported {
     let mut converter = Converter::default();
-    let name = name_or(root["info"]["name"].as_str(), "Postman koleksiyonu");
+    let name = name_or(
+        root["info"]["name"].as_str(),
+        text("Postman koleksiyonu", "Postman collection"),
+    );
     let folder = converter.folder(root, &name, &name, &Auth::None);
     let mut variables: Vec<ImportedVariable> = Vec::new();
     for item in array(root, "variable") {
@@ -22,9 +27,10 @@ pub(super) fn convert(root: &Value) -> Imported {
             continue;
         };
         if item["disabled"] == true {
-            converter
-                .notes
-                .add(format!("Kapalı değişken aktarılmadı: {key}"));
+            converter.notes.add(tr!(
+                "Kapalı değişken aktarılmadı: {key}",
+                "Disabled variable was not imported: {key}"
+            ));
             continue;
         }
         // Aynı ad yinelenirse Postman gibi sonuncusu geçerlidir.
@@ -36,14 +42,16 @@ pub(super) fn convert(root: &Value) -> Imported {
         });
     }
     if converter.descriptions > 0 {
-        converter.notes.add(format!(
+        converter.notes.add(tr!(
             "{} açıklama metni aktarılmadı",
+            "Descriptions not imported: {}",
             converter.descriptions
         ));
     }
     if converter.examples > 0 {
-        converter.notes.add(format!(
+        converter.notes.add(tr!(
             "{} kayıtlı örnek yanıt aktarılmadı",
+            "Saved example responses not imported: {}",
             converter.examples
         ));
     }
@@ -94,8 +102,10 @@ impl Converter {
         self.describe(&value["info"]);
         // Koleksiyonun kendi değişkenleri ayrıca aktarılır.
         if value["info"].is_null() && !array(value, "variable").is_empty() {
-            self.notes
-                .add(format!("{path}: klasöre özel değişkenler aktarılmadı"));
+            self.notes.add(tr!(
+                "{path}: klasöre özel değişkenler aktarılmadı",
+                "{path}: folder variables were not imported"
+            ));
         }
         let auth = self.auth(&value["auth"], path, inherited);
         let mut folder = ImportedFolder {
@@ -103,7 +113,7 @@ impl Converter {
             ..ImportedFolder::default()
         };
         for item in array(value, "item") {
-            let name = name_or(item["name"].as_str(), "Adsız");
+            let name = name_or(item["name"].as_str(), text("Adsız", "Untitled"));
             let path = format!("{path} / {name}");
             if item["item"].is_array() {
                 folder.folders.push(self.folder(item, &name, &path, &auth));
@@ -128,12 +138,13 @@ impl Converter {
                 continue;
             }
             let kind = match event["listen"].as_str() {
-                Some("prerequest") => "ön istek",
+                Some("prerequest") => text("ön istek", "pre-request"),
                 Some("test") => "test",
                 _ => "bilinmeyen",
             };
-            self.notes.add(format!(
-                "{path}: {kind} script'i aktarılmadı, script desteklenmiyor"
+            self.notes.add(tr!(
+                "{path}: {kind} script'i aktarılmadı, script desteklenmiyor",
+                "{path}: the {kind} script was not imported; scripts are not supported"
             ));
         }
     }
@@ -163,13 +174,16 @@ impl Converter {
             match (key.as_str(), content) {
                 ("protocolProfileBehavior", Value::Object(settings)) => {
                     for setting in settings.keys() {
-                        self.notes
-                            .add(format!("{path}: \"{setting}\" ayarı aktarılmadı"));
+                        self.notes.add(tr!(
+                            "{path}: \"{setting}\" ayarı aktarılmadı",
+                            "{path}: setting \"{setting}\" was not imported"
+                        ));
                     }
                 }
-                _ => self
-                    .notes
-                    .add(format!("{path}: \"{key}\" alanı desteklenmiyor")),
+                _ => self.notes.add(tr!(
+                    "{path}: \"{key}\" alanı desteklenmiyor",
+                    "{path}: field \"{key}\" is not supported"
+                )),
             }
         }
     }
@@ -294,8 +308,9 @@ impl Converter {
             let value = variables.iter().find(|variable| variable["key"] == *name);
             let value = value.map(|variable| plain(&variable["value"]));
             *segment = value.filter(|value| !value.is_empty()).unwrap_or_else(|| {
-                self.notes.add(format!(
+                self.notes.add(tr!(
                     "{path}: \":{name}\" yol değişkeninin değeri yok; {{{{{0}}}}} tanımlanmalı",
+                    "{path}: path variable \":{name}\" has no value; {{{{{0}}}}} must be defined",
                     variable_name(&name)
                 ));
                 format!("{{{{{}}}}}", variable_name(&name))
@@ -336,16 +351,17 @@ impl Converter {
                 },
             },
             "oauth2" if !get("accessToken").is_empty() => {
-                self.notes.add(format!(
-                    "{path}: OAuth 2.0 token'ı Bearer olarak aktarıldı; yenileme desteklenmiyor"
+                self.notes.add(tr!(
+                    "{path}: OAuth 2.0 token'ı Bearer olarak aktarıldı; yenileme desteklenmiyor", "{path}: the OAuth 2.0 token was imported as Bearer; refreshing is not supported"
                 ));
                 Auth::Bearer {
                     token: get("accessToken"),
                 }
             }
             _ => {
-                self.notes.add(format!(
-                    "{path}: \"{kind}\" kimlik doğrulaması desteklenmiyor"
+                self.notes.add(tr!(
+                    "{path}: \"{kind}\" kimlik doğrulaması desteklenmiyor",
+                    "{path}: authentication \"{kind}\" is not supported"
                 ));
                 Auth::None
             }
@@ -357,7 +373,10 @@ impl Converter {
             return;
         };
         if body["disabled"] == true {
-            self.notes.add(format!("{path}: kapalı gövde aktarılmadı"));
+            self.notes.add(tr!(
+                "{path}: kapalı gövde aktarılmadı",
+                "{path}: the disabled body was not imported"
+            ));
             return;
         }
         match mode {
@@ -405,8 +424,9 @@ impl Converter {
                 for item in array(body, mode) {
                     let field = self.field(item);
                     if !item["contentType"].is_null() {
-                        self.notes.add(format!(
+                        self.notes.add(tr!(
                             "{path}: \"{}\" parçasının içerik türü aktarılmadı",
+                            "{path}: the content type of part \"{}\" was not imported",
                             field.key
                         ));
                     }
@@ -437,8 +457,10 @@ impl Converter {
                 let variables = match variables.as_str().map(str::trim) {
                     Some("") => Value::Null,
                     Some(text) => serde_json::from_str(text).unwrap_or_else(|_| {
-                        self.notes
-                            .add(format!("{path}: GraphQL değişkenleri geçerli JSON değil"));
+                        self.notes.add(tr!(
+                            "{path}: GraphQL değişkenleri geçerli JSON değil",
+                            "{path}: the GraphQL variables are not valid JSON"
+                        ));
                         Value::Null
                     }),
                     None => variables.clone(),
@@ -449,9 +471,10 @@ impl Converter {
                     text: serde_json::to_string_pretty(&text).unwrap_or_default(),
                 };
             }
-            _ => self
-                .notes
-                .add(format!("{path}: \"{mode}\" gövde türü desteklenmiyor")),
+            _ => self.notes.add(tr!(
+                "{path}: \"{mode}\" gövde türü desteklenmiyor",
+                "{path}: body type \"{mode}\" is not supported"
+            )),
         }
     }
 
@@ -469,8 +492,9 @@ impl Converter {
         let mut names = HashMap::new();
         for name in &used {
             if name.starts_with('$') {
-                self.notes.add(format!(
-                    "Postman'in hazır değişkeni desteklenmiyor: {{{{{name}}}}}"
+                self.notes.add(tr!(
+                    "Postman'in hazır değişkeni desteklenmiyor: {{{{{name}}}}}",
+                    "Postman's built-in variable is not supported: {{{{{name}}}}}"
                 ));
                 continue;
             }
@@ -484,8 +508,9 @@ impl Converter {
                 unique = format!("{clean}{number}");
                 number += 1;
             }
-            self.notes.add(format!(
-                "\"{name}\" değişkeninin adı \"{unique}\" olarak değişti"
+            self.notes.add(tr!(
+                "\"{name}\" değişkeninin adı \"{unique}\" olarak değişti",
+                "Variable \"{name}\" was renamed to \"{unique}\""
             ));
             names.insert(name.clone(), unique);
         }

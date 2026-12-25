@@ -1,3 +1,5 @@
+use client_core::language::text;
+use client_core::tr;
 use std::path::PathBuf;
 
 use bytes::Bytes;
@@ -30,7 +32,7 @@ pub(crate) enum PreparedCredential {
 
 pub(crate) fn prepare(spec: RequestSpec) -> Result<Prepared, HttpError> {
     let method = Method::from_bytes(spec.method.trim().as_bytes())
-        .map_err(|_| invalid("Method geçersiz"))?;
+        .map_err(|_| invalid(text("Method geçersiz", "Invalid method")))?;
     let mut url = parse_url(&spec.url)?;
     let mut auth = spec.auth;
     if let Some(from_url) = take_userinfo(&mut url)
@@ -44,8 +46,9 @@ pub(crate) fn prepare(spec: RequestSpec) -> Result<Prepared, HttpError> {
     for field in active(&spec.headers) {
         let (name, value) = header(&field.key, &field.value)?;
         if name == CONTENT_LENGTH || name == TRANSFER_ENCODING {
-            return Err(invalid(format!(
+            return Err(invalid(tr!(
                 "{} otomatik hesaplanır; header listesinden kaldırın",
+                "{} is calculated automatically; remove it from the header list",
                 field.key.trim()
             )));
         }
@@ -79,7 +82,10 @@ pub(crate) fn prepare(spec: RequestSpec) -> Result<Prepared, HttpError> {
             }
             Some(Credential::Query { name, value }) => {
                 if name.is_empty() {
-                    return Err(invalid("API key adı boş"));
+                    return Err(invalid(text(
+                        "API key adı boş",
+                        "The API key name is empty",
+                    )));
                 }
                 url.query_pairs_mut().append_pair(&name, &value);
                 secret_query = Some(name);
@@ -114,16 +120,22 @@ fn active(fields: &[Field]) -> impl Iterator<Item = &Field> {
 fn parse_url(text: &str) -> Result<Url, HttpError> {
     let text = text.trim();
     if text.is_empty() {
-        return Err(invalid("URL boş"));
+        return Err(invalid(client_core::language::text(
+            "URL boş",
+            "The URL is empty",
+        )));
     }
     let url = if text.contains("://") {
         Url::parse(text)
     } else {
         Url::parse(&format!("http://{text}"))
     }
-    .map_err(|error| invalid(format!("URL geçersiz: {error}")))?;
+    .map_err(|error| invalid(tr!("URL geçersiz: {error}", "Invalid URL: {error}")))?;
     if !matches!(url.scheme(), "http" | "https") {
-        return Err(invalid("Yalnızca http ve https adresleri desteklenir"));
+        return Err(invalid(client_core::language::text(
+            "Yalnızca http ve https adresleri desteklenir",
+            "Only http and https addresses are supported",
+        )));
     }
     Ok(url)
 }
@@ -165,11 +177,16 @@ fn append_query<'a>(url: &mut Url, fields: impl Iterator<Item = &'a Field>) {
 
 fn header(name: &str, value: &str) -> Result<(HeaderName, HeaderValue), HttpError> {
     let name = name.trim();
-    let parsed = HeaderName::from_bytes(name.as_bytes())
-        .map_err(|_| invalid(format!("Header adı geçersiz: \"{name}\"")))?;
+    let parsed = HeaderName::from_bytes(name.as_bytes()).map_err(|_| {
+        invalid(tr!(
+            "Header adı geçersiz: \"{name}\"",
+            "Invalid header name: \"{name}\""
+        ))
+    })?;
     let value = HeaderValue::from_bytes(value.trim().as_bytes()).map_err(|_| {
-        invalid(format!(
-            "{name} header'ının değeri geçersiz karakter içeriyor"
+        invalid(tr!(
+            "{name} header'ının değeri geçersiz karakter içeriyor",
+            "The value of header {name} contains an invalid character"
         ))
     })?;
     Ok((parsed, value))

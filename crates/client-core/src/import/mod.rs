@@ -5,6 +5,8 @@ pub mod curl;
 mod openapi;
 mod postman;
 
+use crate::language::text;
+use crate::tr;
 use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
@@ -59,25 +61,51 @@ pub struct ImportSummary {
 
 #[derive(Debug, PartialEq, Eq, thiserror::Error)]
 pub enum ImportError {
-    #[error("Geçerli bir JSON değil (satır {line}, sütun {column})")]
+    #[error("{}", tr!("Geçerli bir JSON değil (satır {line}, sütun {column})", "Not valid JSON (line {line}, column {column})"))]
     Json { line: usize, column: usize },
-    #[error("YAML desteklenmiyor; belgenin JSON halini verin (çoğu serviste swagger.json)")]
+    #[error(
+        "{}",
+        text(
+            "YAML desteklenmiyor; belgenin JSON halini verin (çoğu serviste swagger.json)",
+            "YAML is not supported; provide the JSON version of the document (swagger.json on most services)"
+        )
+    )]
     Yaml,
     #[error(
-        "Bu bir HTML sayfası; Swagger arayüzünün değil, swagger.json dosyasının adresini verin"
+        "{}",
+        text(
+            "Bu bir HTML sayfası; Swagger arayüzünün değil, swagger.json dosyasının adresini verin",
+            "This is an HTML page; enter the address of the swagger.json file, not of the Swagger UI"
+        )
     )]
     Html,
     #[error(
-        "Biçim tanınmadı; Apilet koleksiyonu, OpenAPI 3.x, Swagger 2.0 veya Postman Collection v2.1 olmalı"
+        "{}",
+        text(
+            "Biçim tanınmadı; Apilet koleksiyonu, OpenAPI 3.x, Swagger 2.0 veya Postman Collection v2.1 olmalı",
+            "Unrecognized format; it must be an Apilet collection, OpenAPI 3.x, Swagger 2.0 or Postman Collection v2.1"
+        )
     )]
     Unknown,
-    #[error("Apilet koleksiyon dosyası geçersiz: {0}")]
+    #[error("{}", tr!("Apilet koleksiyon dosyası geçersiz: {}", "Invalid Apilet collection file: {}", .0))]
     Apilet(String),
-    #[error("Bu dosya daha yeni bir Apilet sürümüyle oluşturulmuş")]
+    #[error(
+        "{}",
+        text(
+            "Bu dosya daha yeni bir Apilet sürümüyle oluşturulmuş",
+            "This file was created with a newer version of Apilet"
+        )
+    )]
     Newer,
-    #[error("Bu bir yedek dosyası; workspace menüsündeki \"Yedekten yükle…\" ile açın")]
+    #[error(
+        "{}",
+        text(
+            "Bu bir yedek dosyası; workspace menüsündeki \"Yedekten yükle…\" ile açın",
+            "This is a backup file; open it with \"Restore from backup…\" in the workspace menu"
+        )
+    )]
     Backup,
-    #[error("Geçersiz cURL komutu: {0}")]
+    #[error("{}", tr!("Geçersiz cURL komutu: {}", "Invalid cURL command: {}", .0))]
     Curl(&'static str),
 }
 
@@ -193,7 +221,7 @@ fn variable_name(text: &str) -> String {
         })
         .collect();
     if name.is_empty() {
-        "degisken".into()
+        crate::language::text("degisken", "variable").into()
     } else {
         name
     }

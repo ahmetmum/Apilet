@@ -3,6 +3,8 @@ fn main() {
     let manifest = tauri_build::AppManifest::new().commands(&[
         "get_theme",
         "set_theme",
+        "get_language",
+        "set_language",
         "send_request",
         "cancel_request",
         "close_response",

@@ -3,6 +3,7 @@
 //! Değer dört katmandan, [`Layer`] sırasıyla seçilir. Değerler başka değişkenlere
 //! başvurabilir. Eksik değişkenler ve döngüler tek hatada, topluca bildirilir.
 
+use crate::tr;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt;
 
@@ -87,16 +88,25 @@ impl ResolveError {
     fn describe(&self) -> String {
         let mut parts = Vec::new();
         if !self.missing.is_empty() {
-            parts.push(format!("Tanımsız değişkenler: {}", self.missing.join(", ")));
+            parts.push(tr!(
+                "Tanımsız değişkenler: {}",
+                "Undefined variables: {}",
+                self.missing.join(", ")
+            ));
         }
         if !self.unreadable.is_empty() {
-            parts.push(format!(
+            parts.push(tr!(
                 "Değeri girilmemiş gizli değişkenler: {}",
+                "Secret variables without a value: {}",
                 self.unreadable.join(", ")
             ));
         }
         for cycle in &self.cycles {
-            parts.push(format!("Değişken döngüsü: {}", cycle.join(" -> ")));
+            parts.push(tr!(
+                "Değişken döngüsü: {}",
+                "Variable cycle: {}",
+                cycle.join(" -> ")
+            ));
         }
         parts.join("; ")
     }

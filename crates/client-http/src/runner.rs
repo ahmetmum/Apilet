@@ -1,3 +1,4 @@
+use client_core::tr;
 use std::sync::Arc;
 use std::time::Instant;
 
@@ -63,8 +64,9 @@ pub(crate) async fn run<E: HttpEngine>(
             break response;
         };
         if redirects.len() >= request.max_redirects as usize {
-            return Err(HttpError::Redirect(format!(
+            return Err(HttpError::Redirect(tr!(
                 "Yönlendirme sınırı aşıldı ({})",
+                "Redirect limit exceeded ({})",
                 request.max_redirects
             )));
         }
@@ -215,11 +217,15 @@ fn redirect_location(response: &impl HopResponse) -> Option<String> {
 
 fn resolve(base: &Url, location: &str) -> Result<Url, HttpError> {
     let mut url = base.join(location).map_err(|error| {
-        HttpError::Redirect(format!("Sunucu geçersiz bir yönlendirme döndürdü: {error}"))
+        HttpError::Redirect(tr!(
+            "Sunucu geçersiz bir yönlendirme döndürdü: {error}",
+            "The server returned an invalid redirect: {error}"
+        ))
     })?;
     if !matches!(url.scheme(), "http" | "https") {
-        return Err(HttpError::Redirect(format!(
+        return Err(HttpError::Redirect(tr!(
             "Sunucu desteklenmeyen bir şemaya yönlendirdi: {}",
+            "The server redirected to an unsupported scheme: {}",
             url.scheme()
         )));
     }

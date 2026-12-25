@@ -18,7 +18,7 @@ interface TabsProps {
 export function Tabs({ label, items, trailing }: TabsProps) {
   return (
     <Primitive.Root defaultValue={items[0]?.value} className="flex min-h-0 flex-1 flex-col">
-      <div className="flex items-center justify-between gap-4 border-b border-line px-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 border-b border-line px-3">
         <Primitive.List aria-label={label} className="flex gap-1">
           {items.map(({ value, label: text, count = 0 }) => (
             <Primitive.Trigger

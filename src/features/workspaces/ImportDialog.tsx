@@ -1,5 +1,6 @@
 import { FileUp } from "lucide-react";
 import { useRef, useState } from "react";
+import { t } from "../../shared/i18n";
 import { cancelRequest, type ImportSummary, importFile, importUrl } from "../../shared/ipc";
 import { attempt, useNotice } from "../../shared/notice";
 import { Modal } from "../../shared/ui/Modal";
@@ -50,13 +51,13 @@ export function ImportDialog({ workspaceId, onClose }: { workspaceId: string; on
   if (summary) return <Summary summary={summary} onClose={onClose} />;
   return (
     <Modal
-      title="İçe aktar"
-      confirmLabel={busy ? "Alınıyor…" : "Adresten al"}
+      title={t("İçe aktar")}
+      confirmLabel={busy ? t("Alınıyor…") : t("Adresten al")}
       confirmDisabled={busy || url.trim() === ""}
       onConfirm={fromUrl}
       onCancel={cancel}
     >
-      <p className="text-muted">Apilet koleksiyonu, OpenAPI 3.x, Swagger 2.0 (JSON) veya Postman Collection v2.1</p>
+      <p className="text-muted">{t("Apilet koleksiyonu, OpenAPI 3.x, Swagger 2.0 (JSON) veya Postman Collection v2.1")}</p>
       <button
         type="button"
         className="button justify-center"
@@ -64,14 +65,14 @@ export function ImportDialog({ workspaceId, onClose }: { workspaceId: string; on
         onClick={() => void run(() => importFile(workspaceId))}
       >
         <FileUp aria-hidden className="size-4" />
-        Dosya seç…
+        {t("Dosya seç…")}
       </button>
       <label className="flex flex-col gap-1.5">
-        <span className="text-muted">veya belgenin adresi</span>
+        <span className="text-muted">{t("veya belgenin adresi")}</span>
         <input
           autoFocus
           className="control font-mono"
-          placeholder="https://sunucu/swagger/v1/swagger.json"
+          placeholder={t("https://sunucu/swagger/v1/swagger.json")}
           autoComplete="off"
           spellCheck={false}
           value={url}
@@ -80,11 +81,11 @@ export function ImportDialog({ workspaceId, onClose }: { workspaceId: string; on
       </label>
       <label className="flex items-center gap-2">
         <input type="checkbox" checked={kerberos} onChange={(event) => setKerberos(event.target.checked)} />
-        Windows oturumuyla giriş yap (Kerberos)
+        {t("Windows oturumuyla giriş yap (Kerberos)")}
       </label>
       <label className="flex items-center gap-2">
         <input type="checkbox" checked={!verifyTls} onChange={(event) => setVerifyTls(!event.target.checked)} />
-        Belgeyi alırken SSL sertifikasını doğrulama
+        {t("Belgeyi alırken SSL sertifikasını doğrulama")}
       </label>
     </Modal>
   );
@@ -93,20 +94,20 @@ export function ImportDialog({ workspaceId, onClose }: { workspaceId: string; on
 function Summary({ summary, onClose }: { summary: ImportSummary; onClose: () => void }) {
   const { name, request_count, variables, notes } = summary;
   return (
-    <Modal title="İçe aktarıldı" confirmLabel="Tamam" informative wide={notes.length > 0} onConfirm={onClose} onCancel={onClose}>
+    <Modal title={t("İçe aktarıldı")} confirmLabel={t("Tamam")} informative wide={notes.length > 0} onConfirm={onClose} onCancel={onClose}>
       <p>
-        "{name}" koleksiyonuna {request_count} istek eklendi.
+        {t('"{name}" koleksiyonuna {count} istek eklendi.', { name, count: request_count })}
       </p>
       {variables.length > 0 && (
         <p>
-          Eklenen değişkenler: <span className="font-mono">{variables.join(", ")}</span>
+          {t("Eklenen değişkenler:")} <span className="font-mono">{variables.join(", ")}</span>
         </p>
       )}
       {notes.length > 0 && (
         <>
-          <h3 className="font-semibold">Aktarılamayanlar ve dikkat edilecekler ({notes.length})</h3>
+          <h3 className="font-semibold">{t("Aktarılamayanlar ve dikkat edilecekler ({count})", { count: notes.length })}</h3>
           <ul
-            aria-label="Aktarım notları"
+            aria-label={t("Aktarım notları")}
             className="max-h-80 list-disc overflow-y-auto rounded-md border border-line py-2 pr-3 pl-7 select-text"
           >
             {notes.map((note) => (

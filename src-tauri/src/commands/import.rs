@@ -1,3 +1,5 @@
+use client_core::language::text;
+use client_core::tr;
 use std::sync::Arc;
 
 use client_core::import::curl::{self, CurlImport};
@@ -22,7 +24,7 @@ pub async fn import_file(
     let Some(file) = rfd::AsyncFileDialog::new()
         .set_parent(&window)
         .add_filter("JSON", &["json"])
-        .add_filter("Bütün dosyalar", &["*"])
+        .add_filter(text("Bütün dosyalar", "All files"), &["*"])
         .pick_file()
         .await
     else {
@@ -30,7 +32,13 @@ pub async fn import_file(
     };
     let imported = blocking(move || {
         let bytes = std::fs::read(file.path()).map_err(|error| {
-            AppError::new(ErrorCode::Import, format!("Dosya okunamadı: {error}"))
+            AppError::new(
+                ErrorCode::Import,
+                tr!(
+                    "Dosya okunamadı: {error}",
+                    "The file could not be read: {error}"
+                ),
+            )
         })?;
         Ok(parse(&String::from_utf8_lossy(&bytes), None)?)
     })
@@ -84,8 +92,15 @@ pub async fn export_collection(
         return Ok(false);
     };
     blocking(move || {
-        std::fs::write(file.path(), exported.text)
-            .map_err(|error| AppError::new(ErrorCode::Import, format!("Dosya yazılamadı: {error}")))
+        std::fs::write(file.path(), exported.text).map_err(|error| {
+            AppError::new(
+                ErrorCode::Import,
+                tr!(
+                    "Dosya yazılamadı: {error}",
+                    "The file could not be written: {error}"
+                ),
+            )
+        })
     })
     .await?;
     Ok(true)

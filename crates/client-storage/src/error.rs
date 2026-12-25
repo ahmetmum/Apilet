@@ -1,40 +1,52 @@
+use client_core::language::text;
+use client_core::tr;
 use client_core::{AppError, ErrorCode};
 
 #[derive(Debug, thiserror::Error)]
 pub enum StorageError {
-    #[error("Veritabanı hatası: {0}")]
+    #[error("{}", tr!("Veritabanı hatası: {}", "Database error: {}", .0))]
     Sqlite(#[from] rusqlite::Error),
-    #[error("Dosya hatası: {0}")]
+    #[error("{}", tr!("Dosya hatası: {}", "File error: {}", .0))]
     Io(#[from] std::io::Error),
-    #[error(
-        "Veritabanı daha yeni bir Apilet sürümüyle oluşturulmuş (şema {found}, desteklenen {supported})"
-    )]
+    #[error("{}", tr!("Veritabanı daha yeni bir Apilet sürümüyle oluşturulmuş (şema {found}, desteklenen {supported})", "The database was created with a newer version of Apilet (schema {found}, supported {supported})"))]
     NewerSchema { found: u32, supported: u32 },
-    #[error("Veritabanı yazıcısı durdu")]
+    #[error(
+        "{}",
+        text("Veritabanı yazıcısı durdu", "The database writer has stopped")
+    )]
     WriterStopped,
-    #[error("Kayıt bulunamadı; başka bir pencerede silinmiş olabilir")]
+    #[error(
+        "{}",
+        text(
+            "Kayıt bulunamadı; başka bir pencerede silinmiş olabilir",
+            "The record was not found; it may have been deleted in another window"
+        )
+    )]
     NotFound,
     #[error("{0}")]
     InvalidMove(&'static str),
-    #[error("\"{0}\" aynı kapsamda birden çok kez tanımlı")]
+    #[error("{}", tr!("\"{}\" aynı kapsamda birden çok kez tanımlı", "\"{}\" is defined more than once in the same scope", .0))]
     DuplicateVariable(String),
-    #[error("Değişken adı yalnızca harf, rakam, nokta, tire ve alt çizgi içerebilir: \"{0}\"")]
+    #[error("{}", tr!("Değişken adı yalnızca harf, rakam, nokta, tire ve alt çizgi içerebilir: \"{}\"", "A variable name can contain only letters, digits, dots, hyphens and underscores: \"{}\"", .0))]
     InvalidVariableName(String),
-    #[error("\"{0}\" gizli olmaktan çıkarılacaksa değeri yeniden yazılmalı")]
+    #[error("{}", tr!("\"{}\" gizli olmaktan çıkarılacaksa değeri yeniden yazılmalı", "To make \"{}\" no longer secret, enter its value again", .0))]
     SecretValueNeeded(String),
-    #[error("\"{0}\" adlı bir ortam zaten var")]
+    #[error("{}", tr!("\"{}\" adlı bir ortam zaten var", "An environment named \"{}\" already exists", .0))]
     DuplicateEnvironment(String),
-    #[error("Renk geçersiz")]
+    #[error("{}", text("Renk geçersiz", "Invalid color"))]
     InvalidColor,
-    #[error("Ad boş olamaz")]
+    #[error("{}", text("Ad boş olamaz", "The name cannot be empty"))]
     EmptyName,
-    #[error("Kayıtlı istek okunamadı: {0}")]
+    #[error("{}", tr!("Kayıtlı istek okunamadı: {}", "The saved request could not be read: {}", .0))]
     InvalidSpec(String),
-    #[error("Yedek dosyası geçersiz: {0}")]
+    #[error("{}", tr!("Yedek dosyası geçersiz: {}", "Invalid backup file: {}", .0))]
     InvalidBackup(String),
-    #[error("Sistem anahtar kasasına erişilemedi: {0}")]
+    #[error("{}", tr!("Sistem anahtar kasasına erişilemedi: {}", "The system key vault could not be accessed: {}", .0))]
     KeyStore(String),
-    #[error("Şifreli veri çözülemedi")]
+    #[error(
+        "{}",
+        text("Şifreli veri çözülemedi", "The encrypted data could not be decrypted")
+    )]
     Decrypt,
 }
 
