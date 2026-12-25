@@ -31,6 +31,12 @@
 | Dışa aktarma | Tek koleksiyon, cURL komutu, bütün veriler için JSON yedek; sırlar yazılmaz |
 | İnceleme | Her adımın header'larını ve sürelerini gösteren, sırları maskeleyen konsol |
 
+## İndirme
+
+[Apilet 0.5.1 kurulum dosyası](https://github.com/ahmetmum/Apilet/releases/download/v0.5.1/Apilet_0.5.1_x64-setup.exe) (Windows 64 bit, yaklaşık 290 MB)
+
+Paket imzalı değildir; Windows SmartScreen uyarı gösterebilir. SHA-256 değeri ve sürüm notları [Releases](https://github.com/ahmetmum/Apilet/releases/tag/v0.5.1) sayfasındadır.
+
 ## Kaynaktan derleme
 
 Gerekenler: Windows, [Rust](https://rustup.rs) (MSVC), Visual Studio C++ Build Tools, Node.js LTS.
