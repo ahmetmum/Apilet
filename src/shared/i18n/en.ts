@@ -244,6 +244,7 @@ export const en = {
   "Yanıt gövdesi": "Response body",
   "Önceki parça": "Previous part",
   "Sonraki parça": "Next part",
-  "Yanıt geçmişe yazılamadı: {error}": "The response could not be written to history: {error}",
+  "Yanıt geçmişe tam yazılamadı: {error}":
+    "The response could not be fully written to history: {error}",
   "{seconds} sn": "{seconds} s",
 } as const;

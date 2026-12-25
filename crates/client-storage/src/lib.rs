@@ -2,6 +2,8 @@
 
 mod backup;
 mod database;
+#[cfg(windows)]
+mod dpapi;
 mod error;
 mod history;
 mod import;

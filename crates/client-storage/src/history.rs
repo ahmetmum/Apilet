@@ -45,6 +45,7 @@ impl Database {
         self.delete_orphan_bodies()
     }
 
+    /// Gövde saklanamazsa kayıt gövdesiz yazılır, ardından hata döner.
     pub fn add_history(&self, entry: NewHistory<'_>) -> Result<(), StorageError> {
         let limit = self.history_limit()?;
         if limit == 0 {
@@ -53,9 +54,12 @@ impl Database {
         let _guard = self.lock_bodies();
         let id = new_id();
         let request = spec::prepare_without_secrets(entry.spec)?;
-        let body_path = match entry.body {
-            Some(body) if !body.is_empty() => Some(self.write_body(&id, &body)?),
-            _ => None,
+        let (body_path, body_error) = match entry.body {
+            Some(body) if !body.is_empty() => match self.write_body(&id, &body) {
+                Ok(name) => (Some(name), None),
+                Err(error) => (None, Some(error)),
+            },
+            _ => (None, None),
         };
         let (response, error) = match entry.result {
             Ok(response) => (Some(response), None),
@@ -105,7 +109,9 @@ impl Database {
             Ok(())
         })?;
         self.write(move |connection| prune(connection, limit))?;
-        self.remove_unlisted_bodies()
+        // Kayıt yazıldı; silinemeyen eski dosya sonraki kayıtta yeniden denenir.
+        let _ = self.remove_unlisted_bodies();
+        body_error.map_or(Ok(()), Err)
     }
 
     /// Yeniden eskiye.

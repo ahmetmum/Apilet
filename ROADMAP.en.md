@@ -250,7 +250,7 @@ the secret, and the backup was restored into an empty database. The SSL option w
 verified with automated tests. Dragging with a mouse in the real application and the Phase 3
 memory measurement have not been done yet.
 
-- The master key is in Windows Credential Manager (`Apilet`), or in Secret Service on Linux.
+- The master key is in Windows Credential Manager (`Apilet`), or in Secret Service on Linux. If group policy has turned off Credential Manager on Windows, the key is kept in the `master.key` file next to the database, encrypted for the user account (DPAPI); administrator rights are not needed.
   Secrets are encrypted with AES-256-GCM. If the vault is unavailable, records containing secrets
   are not written and an error is shown.
 - Fields treated as secrets: auth values, user information in the URL, and header, parameter and

@@ -144,6 +144,6 @@ pub struct HistoryDetail {
 #[ts(export)]
 pub struct SendResult {
     pub response: ResponseSummary,
-    /// Yanıt geldi ama geçmişe yazılamadı.
+    /// Yanıt geldi ama geçmişe hiç veya gövdesiyle yazılamadı.
     pub history_error: Option<String>,
 }

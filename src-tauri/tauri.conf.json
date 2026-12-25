@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Apilet",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "identifier": "dev.apilet.desktop",
   "build": {
     "beforeDevCommand": "npm run dev",

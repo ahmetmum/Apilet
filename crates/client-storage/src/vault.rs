@@ -1,7 +1,9 @@
-//! Sırların AES-256-GCM ile şifrelenmesi. Ana anahtar işletim sisteminin kasasındadır.
+//! Sırların AES-256-GCM ile şifrelenmesi. Ana anahtar işletim sisteminin kasasındadır;
+//! Windows'ta kasa kapalıysa DPAPI ile şifrelenmiş dosyadadır.
 
 use client_core::language::text;
 use client_core::tr;
+use std::path::Path;
 use std::sync::{Mutex, PoisonError};
 
 use aes_gcm::aead::{Aead, KeyInit, Payload};
@@ -17,12 +19,30 @@ pub trait KeyStore: Send + Sync {
     /// Anahtar hiç oluşturulmadıysa `None`; kasaya erişilemiyorsa hata döner.
     fn load(&self) -> Result<Option<MasterKey>, StorageError>;
     fn save(&self, key: &MasterKey) -> Result<(), StorageError>;
+    /// Kasa `KeyStoreDenied` verirse kullanılacak yer.
+    fn fallback(&self) -> Option<&dyn KeyStore> {
+        None
+    }
 }
 
 /// Windows Credential Manager, Linux'ta Secret Service.
-pub struct SystemKeyStore;
+pub struct SystemKeyStore {
+    #[cfg(windows)]
+    file: crate::dpapi::ProtectedFile,
+}
 
 impl SystemKeyStore {
+    /// Yedek anahtar dosyası veritabanının yanında durur.
+    #[cfg_attr(not(windows), allow(unused_variables))]
+    pub fn new(database: &Path) -> Self {
+        Self {
+            #[cfg(windows)]
+            file: crate::dpapi::ProtectedFile {
+                path: database.with_file_name("master.key"),
+            },
+        }
+    }
+
     fn entry() -> Result<keyring::Entry, StorageError> {
         keyring::Entry::new("Apilet", "master-key").map_err(key_error)
     }
@@ -44,12 +64,17 @@ impl KeyStore for SystemKeyStore {
     fn save(&self, key: &MasterKey) -> Result<(), StorageError> {
         Self::entry()?.set_secret(key).map_err(key_error)
     }
+
+    #[cfg(windows)]
+    fn fallback(&self) -> Option<&dyn KeyStore> {
+        Some(&self.file)
+    }
 }
 
 fn key_error(error: keyring::Error) -> StorageError {
     // Hata nesnesi kasadaki veriyi taşıyabilir; yalnızca türü yazılır.
     StorageError::KeyStore(match error {
-        keyring::Error::NoStorageAccess(_) => text("erişim reddedildi", "access denied").into(),
+        keyring::Error::NoStorageAccess(_) => return StorageError::KeyStoreDenied,
         keyring::Error::PlatformFailure(source) => source.to_string(),
         _ => text("beklenmeyen yanıt", "unexpected response").into(),
     })
@@ -63,13 +88,16 @@ pub(crate) struct Sealed {
 pub(crate) struct Vault {
     store: Box<dyn KeyStore>,
     cipher: Mutex<Option<Aes256Gcm>>,
+    /// Açılışta şifreli veri vardı; anahtarı erişilemeyen kasada olabilir.
+    encrypted: bool,
 }
 
 impl Vault {
-    pub fn new(store: Box<dyn KeyStore>) -> Self {
+    pub fn new(store: Box<dyn KeyStore>, encrypted: bool) -> Self {
         Self {
             store,
             cipher: Mutex::new(None),
+            encrypted,
         }
     }
 
@@ -116,19 +144,36 @@ impl Vault {
     fn cipher(&self, create: bool) -> Result<Option<Aes256Gcm>, StorageError> {
         let mut cached = self.cipher.lock().unwrap_or_else(PoisonError::into_inner);
         if cached.is_none() {
-            let key = match self.store.load()? {
-                Some(key) => Some(key),
-                None if create => {
-                    self.store.save(&random()?)?;
-                    // Aynı anda açılan ikinci uygulama da yazmış olabilir; kasadaki geçerlidir.
-                    self.store.load()?
-                }
-                None => None,
-            };
+            let key = self.key(create)?;
             *cached = key.map(|key| Aes256Gcm::new(&Key::<Aes256Gcm>::from(key)));
         }
         Ok(cached.clone())
     }
+
+    fn key(&self, create: bool) -> Result<Option<MasterKey>, StorageError> {
+        let fallback = self.store.fallback();
+        // Bir kez yedeğe geçildiyse veri o anahtarla şifrelidir; kasa sonradan açılsa da değişmez.
+        if let Some(key) = fallback.map(KeyStore::load).transpose()?.flatten() {
+            return Ok(Some(key));
+        }
+        let result = match self.store.load() {
+            Ok(None) if create => load_or_create(self.store.as_ref()),
+            other => other,
+        };
+        match (result, fallback) {
+            // Eski veri varken yeni anahtar üretmek onu çözülemez bırakır.
+            (Err(StorageError::KeyStoreDenied), Some(fallback)) if create && !self.encrypted => {
+                load_or_create(fallback)
+            }
+            (result, _) => result,
+        }
+    }
+}
+
+fn load_or_create(store: &dyn KeyStore) -> Result<Option<MasterKey>, StorageError> {
+    store.save(&random()?)?;
+    // Aynı anda açılan ikinci uygulama da yazmış olabilir; saklanan geçerlidir.
+    store.load()
 }
 
 fn random<const N: usize>() -> Result<[u8; N], StorageError> {
@@ -174,23 +219,23 @@ mod tests {
     #[test]
     fn round_trips_with_a_fresh_nonce() {
         let store = Memory::default();
-        let vault = Vault::new(Box::new(store.clone()));
+        let vault = Vault::new(Box::new(store.clone()), false);
         let first = vault.seal("a", b"gizli").unwrap();
         let second = vault.seal("a", b"gizli").unwrap();
         assert_ne!(first.nonce, second.nonce);
         assert_ne!(first.ciphertext, second.ciphertext);
         // Yeniden açılan uygulama aynı anahtarla çözer.
-        let reopened = Vault::new(Box::new(store));
+        let reopened = Vault::new(Box::new(store), false);
         let plain = reopened.open("a", &first.nonce, &first.ciphertext);
         assert_eq!(plain.unwrap(), b"gizli");
     }
 
     #[test]
     fn rejects_other_context_key_and_tampering() {
-        let vault = Vault::new(Box::new(Memory::default()));
+        let vault = Vault::new(Box::new(Memory::default()), false);
         let mut sealed = vault.seal("a", b"gizli").unwrap();
         assert!(vault.open("b", &sealed.nonce, &sealed.ciphertext).is_err());
-        let other = Vault::new(Box::new(Memory::default()));
+        let other = Vault::new(Box::new(Memory::default()), false);
         assert!(other.open("a", &sealed.nonce, &sealed.ciphertext).is_err());
         sealed.ciphertext[0] ^= 1;
         assert!(vault.open("a", &sealed.nonce, &sealed.ciphertext).is_err());
@@ -198,11 +243,50 @@ mod tests {
 
     #[test]
     fn unreadable_store_is_never_overwritten() {
-        let vault = Vault::new(Box::new(Broken));
+        let vault = Vault::new(Box::new(Broken), false);
         assert!(matches!(
             vault.seal("a", b"x"),
             Err(StorageError::KeyStore(_))
         ));
+    }
+
+    #[derive(Default, Clone)]
+    struct Denied(Memory);
+
+    impl KeyStore for Denied {
+        fn load(&self) -> Result<Option<MasterKey>, StorageError> {
+            Err(StorageError::KeyStoreDenied)
+        }
+        fn save(&self, _: &MasterKey) -> Result<(), StorageError> {
+            Err(StorageError::KeyStoreDenied)
+        }
+        fn fallback(&self) -> Option<&dyn KeyStore> {
+            Some(&self.0)
+        }
+    }
+
+    #[test]
+    fn denied_store_uses_the_fallback() {
+        let store = Denied::default();
+        let sealed = Vault::new(Box::new(store.clone()), false)
+            .seal("a", b"gizli")
+            .unwrap();
+        // Yeniden açılışta artık şifreli veri vardır; anahtar yedekten gelir.
+        let reopened = Vault::new(Box::new(store), true);
+        let plain = reopened.open("a", &sealed.nonce, &sealed.ciphertext);
+        assert_eq!(plain.unwrap(), b"gizli");
+        assert!(reopened.seal("b", b"x").is_ok());
+    }
+
+    #[test]
+    fn denied_store_with_old_data_does_not_create_a_new_key() {
+        let store = Denied::default();
+        let vault = Vault::new(Box::new(store.clone()), true);
+        assert!(matches!(
+            vault.seal("a", b"x"),
+            Err(StorageError::KeyStoreDenied)
+        ));
+        assert!(store.0.load().unwrap().is_none());
     }
 
     /// Kullanıcının gerçek kasasına geçici bir kayıt yazıp siler.

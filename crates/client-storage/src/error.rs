@@ -43,6 +43,15 @@ pub enum StorageError {
     InvalidBackup(String),
     #[error("{}", tr!("Sistem anahtar kasasına erişilemedi: {}", "The system key vault could not be accessed: {}", .0))]
     KeyStore(String),
+    /// Kasa bu oturumda hiç kullanılamıyor; ör. grup ilkesiyle kapatılmış.
+    #[error(
+        "{}",
+        text(
+            "Sistem anahtar kasasına erişilemedi: erişim reddedildi",
+            "The system key vault could not be accessed: access denied"
+        )
+    )]
+    KeyStoreDenied,
     #[error(
         "{}",
         text("Şifreli veri çözülemedi", "The encrypted data could not be decrypted")

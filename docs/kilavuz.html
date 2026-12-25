@@ -184,7 +184,7 @@ svg.seq text.s{paint-order:stroke;stroke:var(--page);stroke-width:5;stroke-linej
 
 <h2 id="guvenlik">Güvenlik</h2>
 <h3>Şifrelenenler</h3>
-<p>Kimlik doğrulama değerleri, gizli değişkenler, adresteki parola ve adı sır gibi görünen (<code>token</code>, <code>password</code>, <code>cookie</code>, <code>api-key</code> gibi) header, parametre ve form alanları şifrelenir. Ana anahtar Windows Credential Manager'da <code>Apilet</code> adıyla durur. Veritabanı dosyası tek başına başka bir bilgisayara kopyalanırsa sırlar okunamaz.</p>
+<p>Kimlik doğrulama değerleri, gizli değişkenler, adresteki parola ve adı sır gibi görünen (<code>token</code>, <code>password</code>, <code>cookie</code>, <code>api-key</code> gibi) header, parametre ve form alanları şifrelenir. Ana anahtar Windows Credential Manager'da <code>Apilet</code> adıyla durur. Grup ilkesi bunu kapatmışsa anahtar, Windows hesabınıza bağlı şifrelemeyle (DPAPI) veri klasöründeki <code>master.key</code> dosyasına yazılır; yönetici yetkisi gerekmez. Veritabanı dosyası tek başına başka bir bilgisayara kopyalanırsa sırlar okunamaz.</p>
 <h3>Şifrelenmeyenler</h3>
 <ul>
 <li>JSON veya metin gövdeye elle yazılmış parola. Uygulama bunu tanıyamaz.</li>
@@ -434,7 +434,7 @@ npm test</code></pre>
 
 <h2 id="en-guvenlik">Security</h2>
 <h3>What is encrypted</h3>
-<p>Authentication values, secret variables, passwords inside addresses, and headers, parameters and form fields whose names look secret (such as <code>token</code>, <code>password</code>, <code>cookie</code>, <code>api-key</code>). The master key is kept in Windows Credential Manager under the name <code>Apilet</code>. If the database file alone is copied to another computer, the secrets cannot be read.</p>
+<p>Authentication values, secret variables, passwords inside addresses, and headers, parameters and form fields whose names look secret (such as <code>token</code>, <code>password</code>, <code>cookie</code>, <code>api-key</code>). The master key is kept in Windows Credential Manager under the name <code>Apilet</code>. If group policy has turned that off, the key is written to the <code>master.key</code> file in the data folder, encrypted for your Windows account (DPAPI); administrator rights are not needed. If the database file alone is copied to another computer, the secrets cannot be read.</p>
 <h3>What is not encrypted</h3>
 <ul>
 <li>A password typed directly into a JSON or text body. The application cannot recognise it.</li>

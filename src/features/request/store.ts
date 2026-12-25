@@ -202,7 +202,7 @@ export const useTabs = create<TabsState>()((set, get) => {
           workspaceId,
           requestId: tab.saved?.id ?? null,
         });
-        if (history_error !== null) notify(t("Yanıt geçmişe yazılamadı: {error}", { error: history_error }));
+        if (history_error !== null) notify(t("Yanıt geçmişe tam yazılamadı: {error}", { error: history_error }));
         if (get().tabs.some((open) => open.id === tab.id)) {
           patchTab(tab.id, { sendingId: null, result: { id, response } });
         } else {

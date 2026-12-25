@@ -37,6 +37,13 @@ impl Database {
         migrate(&mut connection, MIGRATIONS)?;
         delete_orphan_secrets(&connection)?;
 
+        let encrypted: bool = connection.query_row(
+            "SELECT EXISTS (SELECT 1 FROM secrets)
+                 OR EXISTS (SELECT 1 FROM history WHERE body_path IS NOT NULL)",
+            [],
+            |row| row.get(0),
+        )?;
+
         let reader = connect(path)?;
         reader.pragma_update(None, "query_only", true)?;
 
@@ -52,7 +59,7 @@ impl Database {
             jobs: Some(jobs),
             writer: Some(writer),
             reader: Mutex::new(reader),
-            vault: Vault::new(keys),
+            vault: Vault::new(keys, encrypted),
             bodies: path.with_file_name("bodies"),
             bodies_lock: Mutex::new(()),
         };

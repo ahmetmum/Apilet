@@ -6,6 +6,6 @@ import type { ResponseSummary } from "./ResponseSummary";
  */
 export type SendResult = { response: ResponseSummary, 
 /**
- * Yanıt geldi ama geçmişe yazılamadı.
+ * Yanıt geldi ama geçmişe hiç veya gövdesiyle yazılamadı.
  */
 history_error: string | null, };

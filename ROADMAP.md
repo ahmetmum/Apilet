@@ -247,7 +247,7 @@ doğrulandı: süreç zorla sonlandırıldı, veri klasöründeki bütün dosyal
 yedek boş veritabanına yüklendi. SSL seçeneği sonradan eklendi; otomatik testlerle doğrulandı.
 Gerçek uygulamada fareyle sürükleme ve Faz 3 bellek ölçümü henüz yapılmadı.
 
-- Ana anahtar Windows Credential Manager'da (`Apilet`), Linux'ta Secret Service'tedir.
+- Ana anahtar Windows Credential Manager'da (`Apilet`), Linux'ta Secret Service'tedir. Windows'ta grup ilkesi Credential Manager'ı kapatmışsa anahtar, kullanıcı hesabına bağlı şifrelemeyle (DPAPI) veritabanının yanındaki `master.key` dosyasında durur; yönetici yetkisi gerekmez.
   Sırlar AES-256-GCM ile şifrelenir. Kasaya erişilemezse sır içeren kayıt yazılmaz, hata gösterilir.
 - Sır sayılan alanlar: auth değerleri, URL'deki kullanıcı bilgisi ve adı sır gibi görünen
   (`token`, `cookie`, `api-key`, `password`...) header, parametre ve form alanları.

@@ -6,7 +6,7 @@ use client_core::library::*;
 use client_core::request::*;
 use client_core::response::{BodyKind, ResponseHeader, ResponseSummary};
 use client_core::secrets::Redactor;
-use client_storage::{Database, NewHistory, StorageError};
+use client_storage::{Database, KeyStore, MasterKey, NewHistory, StorageError};
 use support::open;
 
 const SECRET: &str = "COK-GIZLI-9f3a";
@@ -403,6 +403,35 @@ fn history_is_limited_and_its_files_are_removed() {
     database.set_history_limit(0).unwrap();
     add_history(&database, &workspace, "http://yazılmaz", Some(b"x"));
     assert_eq!((urls().len(), files()), (0, 0));
+}
+
+#[test]
+fn history_is_kept_without_the_body_when_the_key_is_unavailable() {
+    struct NoKeys;
+    impl KeyStore for NoKeys {
+        fn load(&self) -> Result<Option<MasterKey>, StorageError> {
+            Err(StorageError::KeyStoreDenied)
+        }
+        fn save(&self, _: &MasterKey) -> Result<(), StorageError> {
+            Err(StorageError::KeyStoreDenied)
+        }
+    }
+    let (_folder, path) = temp();
+    let database = Database::open(&path, Box::new(NoKeys)).unwrap();
+    let workspace = database.active_workspace().unwrap();
+    let result = database.add_history(NewHistory {
+        workspace_id: &workspace,
+        request_id: None,
+        spec: spec("http://h"),
+        result: Ok(&response(b"x")),
+        body: Some(b"x".to_vec()),
+        redactor: &Redactor::default(),
+    });
+    assert!(matches!(result, Err(StorageError::KeyStoreDenied)));
+    let item = &database.history(&workspace).unwrap()[0];
+    let (detail, body) = database.history_detail(&item.id).unwrap();
+    assert!(body.is_none());
+    assert_eq!(detail.response.unwrap().kind, BodyKind::NotStored);
 }
 
 #[test]

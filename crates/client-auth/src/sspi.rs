@@ -1,4 +1,4 @@
-//! Windows SSPI üzerinden Negotiate. Projedeki tek `unsafe` kod buradadır.
+//! Windows SSPI üzerinden Negotiate. `unsafe` kod yalnızca burada ve `client-storage/src/dpapi.rs` içindedir.
 
 use std::ffi::c_void;
 

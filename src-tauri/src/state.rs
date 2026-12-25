@@ -12,7 +12,7 @@ pub struct AppState {
 impl AppState {
     pub fn open(path: &Path) -> Self {
         Self {
-            database: Database::open(path, Box::new(SystemKeyStore)).map(Arc::new),
+            database: Database::open(path, Box::new(SystemKeyStore::new(path))).map(Arc::new),
         }
     }
 
