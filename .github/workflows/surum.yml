@@ -1,0 +1,93 @@
+# Windows kurulum dosyasını derler ve TASLAK sürüme ekler.
+# Yayımlama elle yapılır; yayımlanmış bir sürümün dosyası değiştirilmez.
+name: Sürüm paketi
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Derlenecek etiket (ör. v0.5.1)"
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: surum-${{ inputs.tag || github.ref_name }}
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  # Bağımlılıkların derleme betikleri burada çalışır; yazma yetkisi yoktur.
+  derle:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
+          persist-credentials: false
+      - name: Etiket ile sürümü karşılaştır
+        shell: pwsh
+        run: |
+          $surum = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          if ($env:TAG -ne "v$surum") { throw "Etiket $env:TAG, uygulama sürümü $surum." }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 26.15.0
+      - name: Rust'ı kur
+        shell: pwsh
+        run: |
+          rustup toolchain install 1.101.0 --profile minimal
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          rustup default 1.101.0
+      - run: npm ci
+      - name: Paketi derle
+        shell: bash
+        run: npm run tauri -- build --ci -- --locked
+      - name: SHA-256 özetini yaz
+        shell: pwsh
+        run: |
+          $dosya = Get-Item "target/release/bundle/nsis/Apilet_$($env:TAG.Substring(1))_x64-setup.exe"
+          $ozet = (Get-FileHash $dosya -Algorithm SHA256).Hash.ToLower()
+          "$ozet  $($dosya.Name)  $($dosya.Length) bayt" | Tee-Object -Append $env:GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: kurulum
+          path: target/release/bundle/nsis/*-setup.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  # Yazma yetkisi yalnızca burada; depo kodu çalıştırılmaz.
+  taslaga-ekle:
+    needs: derle
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: kurulum
+          path: kurulum
+      - name: Taslak sürüme ekle
+        run: |
+          set -euo pipefail
+          if ! taslak=$(gh release view "$TAG" --json isDraft --jq .isDraft); then
+            gh release create "$TAG" --draft --verify-tag --title "Apilet ${TAG#v}" --notes ""
+            taslak=true
+          fi
+          if [ "$taslak" != true ]; then
+            echo "::error::$TAG zaten yayımlanmış; dosyası değiştirilmedi."
+            exit 1
+          fi
+          gh release upload "$TAG" kurulum/*-setup.exe --clobber
