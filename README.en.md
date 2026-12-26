@@ -104,7 +104,7 @@ Technologies: Rust, Tauri 2, Reqwest, SQLite, React, TypeScript, Tailwind, CodeM
 ## Documentation
 
 - [Wiki](https://github.com/ahmetmum/Apilet/wiki/Home-en): usage pages in Turkish and English
-- [Technical guide](docs/kilavuz.html): architecture, topology, installation and usage, in Turkish and English. Download the file and open it in a browser.
+- [Technical guide](docs/guide.html) ([Türkçe](docs/kilavuz.html)): architecture, topology, installation and usage. Download the file and open it in a browser.
 - [Roadmap](ROADMAP.en.md): design decisions, database schema and phases
 
 ## License

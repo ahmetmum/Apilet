@@ -104,7 +104,7 @@ Teknolojiler: Rust, Tauri 2, Reqwest, SQLite, React, TypeScript, Tailwind, CodeM
 ## Belgeler
 
 - [Wiki](https://github.com/ahmetmum/Apilet/wiki): Türkçe ve İngilizce kullanım sayfaları
-- [Teknik kılavuz](docs/kilavuz.html): mimari, topoloji, kurulum ve kullanım; Türkçe ve İngilizce. Dosyayı indirip tarayıcıda açın.
+- [Teknik kılavuz](docs/kilavuz.html) ([English](docs/guide.html)): mimari, topoloji, kurulum ve kullanım. Dosyayı indirip tarayıcıda açın.
 - [Yol haritası](ROADMAP.md): tasarım kararları, veritabanı şeması ve fazlar
 
 ## Lisans
