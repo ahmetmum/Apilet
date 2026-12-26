@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Apilet 0.8.0 Technical Guide</title>
+<title>Apilet 0.8.1 Technical Guide</title>
 <style>
 :root{color-scheme:light dark;--page:light-dark(#fff,#14181f);--panel:light-dark(#f3f6fa,#1b212b);--line:light-dark(#d5dce6,#333d4b);--ink:light-dark(#18202b,#e3e8ef);--muted:light-dark(#546172,#9ba8b8);--brand:light-dark(#003087,#8fb4ff);--warn:light-dark(#8a4b00,#f0b75a);--warnbg:light-dark(#fff5e5,#33270f)}
 *{box-sizing:border-box}
@@ -78,7 +78,7 @@ svg.seq text.s{paint-order:stroke;stroke:var(--page);stroke-width:5;stroke-linej
 <main>
 <header>
 <h1>Apilet Technical Guide</h1>
-<p>Architecture, topology, installation and usage. Version 0.8.0, 26 December 2026.</p>
+<p>Architecture, topology, installation and usage. Version 0.8.1, 26 December 2026.</p>
 </header>
 
 <h2 id="overview" style="margin-top:0">Overview</h2>
@@ -174,7 +174,7 @@ svg.seq text.s{paint-order:stroke;stroke:var(--page);stroke-width:5;stroke-linej
 <tr><td><code>secrets</code></td><td>Values encrypted with AES-256-GCM. Other tables refer to them by id</td></tr>
 <tr><td><code>tabs</code></td><td>Open tabs and unsaved drafts, written every 300 ms</td></tr>
 <tr><td><code>history</code></td><td>Sent requests. The default limit is 500 entries per workspace</td></tr>
-<tr><td><code>settings</code></td><td>Application settings such as the theme and language</td></tr>
+<tr><td><code>settings</code></td><td>Application settings such as the theme, language and window size</td></tr>
 </tbody></table></div>
 
 <h2 id="security">Security</h2>
@@ -198,15 +198,15 @@ svg.seq text.s{paint-order:stroke;stroke:var(--page);stroke-width:5;stroke-linej
 <li>Choose a package and download it:
 <div class="table"><table>
 <thead><tr><th>Package</th><th>Size</th><th>When to use it</th></tr></thead><tbody>
-<tr><td><a href="https://github.com/ahmetmum/Apilet/releases/download/v0.8.0/Apilet_0.8.0_x64-setup.exe">Standard installer</a></td><td>about 6 MB</td><td>With internet access. WebView2 is downloaded from Microsoft and installed only if the computer does not have it</td></tr>
-<tr><td><a href="https://github.com/ahmetmum/Apilet/releases/download/v0.8.0/Apilet_0.8.0_x64-offline-setup.exe">Offline installer</a></td><td>about 290 MB</td><td>Without internet access. WebView2 is included in the package</td></tr>
+<tr><td><a href="https://github.com/ahmetmum/Apilet/releases/download/v0.8.1/Apilet_0.8.1_x64-setup.exe">Standard installer</a></td><td>about 6 MB</td><td>With internet access. WebView2 is downloaded from Microsoft and installed only if the computer does not have it</td></tr>
+<tr><td><a href="https://github.com/ahmetmum/Apilet/releases/download/v0.8.1/Apilet_0.8.1_x64-offline-setup.exe">Offline installer</a></td><td>about 290 MB</td><td>Without internet access. WebView2 is included in the package</td></tr>
 </tbody></table></div></li>
-<li>Optionally check that the file is intact. The value must match the SHA-256 on the <a href="https://github.com/ahmetmum/Apilet/releases/tag/v0.8.0">release page</a>:
-<pre><code>(Get-FileHash .\Apilet_0.8.0_x64-setup.exe).Hash.ToLower()</code></pre></li>
+<li>Optionally check that the file is intact. The value must match the SHA-256 on the <a href="https://github.com/ahmetmum/Apilet/releases/tag/v0.8.1">release page</a>:
+<pre><code>(Get-FileHash .\Apilet_0.8.1_x64-setup.exe).Hash.ToLower()</code></pre></li>
 <li>Run the file. It installs for the current user only. If WebView2 cannot be installed, setup stops and offers to open Microsoft's download page.</li>
 <li>Open Apilet from the Start menu.</li>
 </ol>
-<div class="note"><strong>SmartScreen warning:</strong> the 0.8.0 package is not signed, so Windows may warn about an unknown publisher. Check the hash before continuing. Corporate policy may block unsigned files altogether; if so, contact your IT team.</div>
+<div class="note"><strong>SmartScreen warning:</strong> the 0.8.1 package is not signed, so Windows may warn about an unknown publisher. Check the hash before continuing. Corporate policy may block unsigned files altogether; if so, contact your IT team.</div>
 
 <h2 id="build">Building from source</h2>
 <p>You need Windows, Rust (MSVC toolchain), Visual Studio C++ Build Tools and Node.js LTS.</p>
