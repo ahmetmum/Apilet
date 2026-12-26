@@ -13,7 +13,9 @@
 
 ![Apilet: koleksiyonlar, ortam seçici, istek ve yanıt](docs/ekran.jpg)
 
-<sub>Örnek veriyle. Arayüz Türkçe ve İngilizcedir; dil, üst çubuktan seçilir.</sub>
+![Apilet: isteği C# koduna dönüştürme penceresi, token maskeli](docs/ekran-kod.jpg)
+
+<sub>0.7.0 arayüzü, örnek veriyle. Üstte ana ekran, altta isteği koda dönüştürme penceresi. Arayüz Türkçe ve İngilizcedir; dil, üst çubuktan seçilir.</sub>
 
 ## Neden Apilet?
 

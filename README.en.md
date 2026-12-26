@@ -13,7 +13,9 @@
 
 ![Apilet: collections, environment picker, request and response](docs/ekran-en.jpg)
 
-<sub>Shown with sample data. The interface is in English and Turkish; choose the language in the top bar.</sub>
+![Apilet: window that turns a request into C# code, with the token masked](docs/ekran-kod-en.jpg)
+
+<sub>The 0.7.0 interface with sample data: the main window above, the code generation window below. The interface is in English and Turkish; choose the language in the top bar.</sub>
 
 ## Why Apilet?
 
