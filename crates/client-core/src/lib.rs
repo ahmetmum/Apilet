@@ -14,7 +14,9 @@ pub mod secrets;
 pub mod template;
 pub mod theme;
 pub mod variables;
+pub mod window;
 
 pub use error::{AppError, ErrorCode};
 pub use language::Language;
 pub use theme::ThemePreference;
+pub use window::WindowState;

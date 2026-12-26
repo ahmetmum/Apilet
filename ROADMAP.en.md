@@ -350,6 +350,15 @@ in the real application window, and the Phase 5 memory and startup measurements 
 - Both languages were reviewed in a browser with the interface running on sample data; they have not
   been tried in the real application window.
 
+### Window size
+
+- [x] The window opens at the size it was closed with, centred on the screen (added on request, 2026-12-26)
+
+- A window closed while maximized opens maximized; restoring it returns to its previous size.
+- The position is not stored. If the stored size does not fit the screen, the window is shrunk to fit.
+- The size is kept under the `window` key in the `settings` table; the schema did not change.
+- The storage logic is tested; it has not been tried in the real application window.
+
 ### Installation packages
 
 - [x] A small standard package and a separate offline package (added on request, 2026-12-26)

@@ -1,12 +1,12 @@
 mod commands;
 mod state;
+mod window;
 
 use std::sync::Arc;
 
 use client_core::ThemePreference;
 use client_http::HttpSession;
-use tauri::webview::{NewWindowResponse, PageLoadEvent};
-use tauri::{AppHandle, Manager, Theme, Url, WebviewWindowBuilder};
+use tauri::{AppHandle, Manager, Theme};
 
 use state::AppState;
 
@@ -78,36 +78,11 @@ pub fn run() {
             app.manage(state);
             app.manage(Arc::new(HttpSession::default()));
             apply_window_theme(app.handle(), theme);
-            open_main_window(app.handle())?;
+            window::open(app.handle())?;
             Ok(())
         })
         .run(tauri::generate_context!())
         .expect("Apilet başlatılamadı");
-}
-
-/// Pencere, boş beyaz ekran görünmesin diye sayfa yüklenince gösterilir.
-fn open_main_window(app: &AppHandle) -> tauri::Result<()> {
-    let config = app.config();
-    let dev_url = config.build.dev_url.clone().filter(|_| tauri::is_dev());
-    WebviewWindowBuilder::from_config(app, &config.app.windows[0])?
-        // Forma yazılan sırlar WebView2 profiline kaydedilmesin.
-        .general_autofill_enabled(false)
-        .on_navigation(move |url| is_app_url(url, dev_url.as_ref()))
-        .on_new_window(|_, _| NewWindowResponse::Deny)
-        .on_page_load(|window, payload| {
-            if payload.event() == PageLoadEvent::Finished {
-                let _ = window.show();
-            }
-        })
-        .build()?;
-    Ok(())
-}
-
-fn is_app_url(url: &Url, dev_url: Option<&Url>) -> bool {
-    // Windows'ta `http(s)://tauri.localhost`, diğerlerinde `tauri://localhost`.
-    url.host_str() == Some("tauri.localhost")
-        || url.scheme() == "tauri"
-        || dev_url.is_some_and(|dev| dev.origin() == url.origin())
 }
 
 fn apply_window_theme(app: &AppHandle, theme: ThemePreference) {

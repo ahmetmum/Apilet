@@ -341,6 +341,15 @@ uygulama penceresinde denenmedi, Faz 5 bellek ve açılış ölçümü yapılmad
 - İki dil, arayüzün örnek veriyle çalışan halinde tarayıcıda gözden geçirildi; gerçek uygulama
   penceresinde denenmedi.
 
+### Pencere ölçüsü
+
+- [x] Pencere kapatıldığı ölçüde ve ekranın ortasında açılır (2026-12-26, istek üzerine eklendi)
+
+- Büyütülmüş kapatılan pencere büyütülmüş açılır; küçültülünce önceki ölçüsüne döner.
+- Konum saklanmaz. Kayıtlı ölçü ekrana sığmıyorsa pencere ekrana göre küçültülür.
+- Ölçü `settings` tablosunda `window` anahtarında durur; şema değişmedi.
+- Saklama mantığı test edildi; gerçek uygulama penceresinde denenmedi.
+
 ### Kurulum paketleri
 
 - [x] Küçük normal paket ve ayrı çevrimdışı paket (2026-12-26, istek üzerine eklendi)

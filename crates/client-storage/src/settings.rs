@@ -1,10 +1,11 @@
-use client_core::{Language, ThemePreference};
+use client_core::{Language, ThemePreference, WindowState};
 use rusqlite::OptionalExtension;
 
 use crate::{Database, StorageError};
 
 const THEME: &str = "theme";
 const LANGUAGE: &str = "language";
+const WINDOW: &str = "window";
 
 impl Database {
     /// Kayıtlı tema; kayıt yoksa veya tanınmıyorsa sistem teması.
@@ -28,6 +29,16 @@ impl Database {
 
     pub fn set_language(&self, language: Language) -> Result<(), StorageError> {
         self.set_setting(LANGUAGE, language.as_str())
+    }
+
+    /// Pencerenin son hali; kayıt yoksa veya bozuksa `None`.
+    pub fn window(&self) -> Result<Option<WindowState>, StorageError> {
+        let stored = self.setting(WINDOW)?;
+        Ok(stored.as_deref().and_then(WindowState::parse))
+    }
+
+    pub fn set_window(&self, window: WindowState) -> Result<(), StorageError> {
+        self.set_setting(WINDOW, &window.encode())
     }
 
     pub(crate) fn setting(&self, key: &str) -> Result<Option<String>, StorageError> {

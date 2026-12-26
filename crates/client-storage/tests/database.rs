@@ -2,7 +2,7 @@ mod support;
 
 use std::path::PathBuf;
 
-use client_core::ThemePreference;
+use client_core::{ThemePreference, WindowState};
 use client_storage::{Database, StorageError};
 use tempfile::TempDir;
 
@@ -81,6 +81,23 @@ fn unknown_stored_theme_falls_back_to_system() {
     let database = support::open(&path).unwrap();
     execute(&database, "INSERT INTO settings VALUES ('theme', 'mor')").unwrap();
     assert_eq!(database.theme().unwrap(), ThemePreference::System);
+}
+
+#[test]
+fn window_state_survives_reopening() {
+    let (_folder, path) = temp();
+    let window = WindowState {
+        width: 1000,
+        height: 700,
+        maximized: true,
+    };
+    {
+        let database = support::open(&path).unwrap();
+        assert_eq!(database.window().unwrap(), None);
+        database.set_window(window).unwrap();
+    }
+    let database = support::open(&path).unwrap();
+    assert_eq!(database.window().unwrap(), Some(window));
 }
 
 #[test]
