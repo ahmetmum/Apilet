@@ -4,6 +4,8 @@ import type { AiFill } from "./generated/AiFill";
 import type { AiSettings } from "./generated/AiSettings";
 import type { AiTask } from "./generated/AiTask";
 import type { AppError } from "./generated/AppError";
+import type { DataFolder } from "./generated/DataFolder";
+import type { DataFolders } from "./generated/DataFolders";
 import type { BodyChunk } from "./generated/BodyChunk";
 import type { ConsoleEntry } from "./generated/ConsoleEntry";
 import type { CodeTarget } from "./generated/CodeTarget";
@@ -53,6 +55,8 @@ export type {
   AiFill,
   AiSettings,
   AiTask,
+  DataFolder,
+  DataFolders,
   AppError,
   BodyChunk,
   ConsoleEntry,
@@ -99,6 +103,12 @@ export const aiExplain = (id: string, prompt: string, note: string) =>
   invoke<string>("ai_explain", { id, prompt, note });
 export const aiFill = (id: string, prompt: string, note: string, spec: RequestSpec, docs: RequestDocs | null) =>
   invoke<AiFill>("ai_fill", { id, prompt, note, spec, docs });
+
+export const getDataFolders = () => invoke<DataFolders>("get_data_folders");
+/** Vazgeçilirse `null` döner; hiçbir şeyi taşımaz. */
+export const pickDataFolder = () => invoke<DataFolder | null>("pick_data_folder");
+/** Ardından arayüz yeniden yüklenmelidir. */
+export const changeDataFolder = (path: string) => invoke<void>("change_data_folder", { path });
 
 /** İsteğin geçmişte bağlanacağı kayıtlar. */
 export interface SendContext {

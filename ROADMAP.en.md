@@ -388,6 +388,17 @@ in the real application window, and the Phase 5 memory and startup measurements 
 - The access key is stored encrypted like other secrets and is never returned to the interface.
 - Not tried with a real model server; the flow is tested against a fake OpenAI-compatible server.
 
+### Data folder
+
+- [x] Choosing the folder for all data in Settings (added on request, 2026-12-26)
+
+- The database, `bodies/` and `master.key` (if present) move together; the copy is checked before switching. The
+  old database is not deleted; it stays in the old folder as `apilet-old-<time>.db`.
+- A database already in the chosen folder is not overwritten or merged; it is opened.
+- The choice is kept in `data-folder.txt` in the default folder. If the chosen folder cannot be reached, no empty
+  database is created and a clear error is shown. 0.9.0 and earlier do not read this file; they use the default folder.
+- Network folders are not accepted: SQLite's WAL mode is not reliable over a network.
+
 ### Installation packages
 
 - [x] A small standard package and a separate offline package (added on request, 2026-12-26)

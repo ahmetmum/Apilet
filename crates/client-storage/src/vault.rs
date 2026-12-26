@@ -13,6 +13,8 @@ use crate::StorageError;
 
 pub type MasterKey = [u8; 32];
 const NONCE_SIZE: usize = 12;
+/// Kasa kapalıyken anahtarın yazıldığı dosya; veritabanının yanındadır.
+pub(crate) const KEY_FILE: &str = "master.key";
 
 /// Ana anahtarın saklandığı yer.
 pub trait KeyStore: Send + Sync {
@@ -38,7 +40,7 @@ impl SystemKeyStore {
         Self {
             #[cfg(windows)]
             file: crate::dpapi::ProtectedFile {
-                path: database.with_file_name("master.key"),
+                path: database.with_file_name(KEY_FILE),
             },
         }
     }

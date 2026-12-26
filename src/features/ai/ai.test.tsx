@@ -117,7 +117,7 @@ test("pencere kapanınca süren soru iptal edilir, hata yeniden denenebilir", as
 });
 
 test("ayarlar bağlantıyı dener, kayıtlı anahtarı göstermeden saklar", async () => {
-  handle({ list_ai_models: () => ["a", "b"], save_ai_settings: () => null, get_ai_settings: () => settings });
+  handle({ get_data_folders: () => null, list_ai_models: () => ["a", "b"], save_ai_settings: () => null, get_ai_settings: () => settings });
   const close = vi.fn();
   render(<SettingsDialog onClose={close} />);
   const user = userEvent.setup();

@@ -23,6 +23,9 @@ pub fn run() {
             commands::ai::ai_prompt,
             commands::ai::ai_explain,
             commands::ai::ai_fill,
+            commands::data_folder::get_data_folders,
+            commands::data_folder::pick_data_folder,
+            commands::data_folder::change_data_folder,
             commands::environments::list_environments,
             commands::environments::create_environment,
             commands::environments::update_environment,
@@ -69,26 +72,31 @@ pub fn run() {
             commands::library::set_history_limit,
         ])
         .setup(|app| {
-            let path = app.path().app_local_data_dir()?.join("apilet.db");
-            let state = AppState::open(&path);
-            if let Ok(database) = state.database()
-                && let Ok(Some(language)) = database.language()
-            {
-                language.make_current();
-            }
-            // Veritabanı açılamazsa pencere yine açılır; arayüz hatayı komuttan öğrenir.
-            let theme = state
-                .database()
-                .and_then(|database| Ok(database.theme()?))
-                .unwrap_or_default();
+            let folder = app.path().app_local_data_dir()?;
+            let state = AppState::open(folder);
+            apply_preferences(app.handle(), &state);
             app.manage(state);
             app.manage(Arc::new(HttpSession::default()));
-            apply_window_theme(app.handle(), theme);
             window::open(app.handle())?;
             Ok(())
         })
         .run(tauri::generate_context!())
         .expect("Apilet başlatılamadı");
+}
+
+/// Kayıtlı dili ve temayı uygular. Veritabanı açılamazsa pencere yine açılır; arayüz hatayı
+/// komuttan öğrenir.
+fn apply_preferences(app: &AppHandle, state: &AppState) {
+    let database = state.database();
+    if let Ok(database) = &database
+        && let Ok(Some(language)) = database.language()
+    {
+        language.make_current();
+    }
+    let theme = database
+        .and_then(|database| Ok(database.theme()?))
+        .unwrap_or_default();
+    apply_window_theme(app, theme);
 }
 
 fn apply_window_theme(app: &AppHandle, theme: ThemePreference) {

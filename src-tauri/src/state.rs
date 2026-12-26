@@ -1,25 +1,22 @@
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use client_core::{AppError, ErrorCode};
-use client_storage::{Database, StorageError, SystemKeyStore};
+use client_core::AppError;
+use client_storage::{Database, KeyStore, Storage, SystemKeyStore};
 
 pub struct AppState {
-    /// Hata, seçili dilde yazılabilsin diye metne istendiğinde çevrilir.
-    database: Result<Arc<Database>, StorageError>,
+    pub storage: Arc<Storage>,
 }
 
 impl AppState {
-    pub fn open(path: &Path) -> Self {
+    pub fn open(folder: PathBuf) -> Self {
+        let keys = |path: &Path| Box::new(SystemKeyStore::new(path)) as Box<dyn KeyStore>;
         Self {
-            database: Database::open(path, Box::new(SystemKeyStore::new(path))).map(Arc::new),
+            storage: Arc::new(Storage::open(folder, keys)),
         }
     }
 
     pub fn database(&self) -> Result<Arc<Database>, AppError> {
-        match &self.database {
-            Ok(database) => Ok(database.clone()),
-            Err(error) => Err(AppError::new(ErrorCode::Storage, error.to_string())),
-        }
+        self.storage.database()
     }
 }

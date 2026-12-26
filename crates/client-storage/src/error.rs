@@ -57,6 +57,64 @@ pub enum StorageError {
         text("Şifreli veri çözülemedi", "The encrypted data could not be decrypted")
     )]
     Decrypt,
+    #[error("{}", tr!("Veri klasörüne ulaşılamıyor: {}. Sürücüyü bağlayıp Apilet'i yeniden açın veya Uygulama ayarları'ndan klasör seçin.", "The data folder cannot be reached: {}. Connect the drive and reopen Apilet, or choose a folder in Settings.", .0))]
+    FolderMissing(String),
+    #[error(
+        "{}",
+        text(
+            "Veriler taşınıyor; bitince yeniden deneyin",
+            "The data is being moved; try again when it is done"
+        )
+    )]
+    Moving,
+    #[error(
+        "{}",
+        text(
+            "Süren işlemler bitmediği için veriler taşınmadı; yeniden deneyin",
+            "The data was not moved because other work is still running; try again"
+        )
+    )]
+    Busy,
+    #[error(
+        "{}",
+        text(
+            "Veriler taşınmadı: başka bir Apilet penceresi veritabanını kullanıyor. Onu kapatıp yeniden deneyin.",
+            "The data was not moved: another Apilet window is using the database. Close it and try again."
+        )
+    )]
+    OpenElsewhere,
+    #[error(
+        "{}",
+        text(
+            "Bu klasör kullanılamaz; var olan başka bir klasör seçin",
+            "This folder cannot be used; choose another existing folder"
+        )
+    )]
+    InvalidFolder,
+    #[error(
+        "{}",
+        text(
+            "Ağ klasörü kullanılamaz: veritabanı ağ üzerinde bozulabilir. Bu bilgisayardaki bir klasörü seçin.",
+            "A network folder cannot be used: the database could be damaged over a network. Choose a folder on this computer."
+        )
+    )]
+    NetworkFolder,
+    #[error(
+        "{}",
+        text(
+            "Bu klasörde başka bir Apilet kurulumunun anahtar dosyası (master.key) var. Başka bir klasör seçin.",
+            "This folder contains the key file (master.key) of another Apilet installation. Choose another folder."
+        )
+    )]
+    OtherKey,
+    #[error(
+        "{}",
+        text(
+            "Kopyalanan veritabanı denetimden geçmedi; veriler taşınmadı",
+            "The copied database failed its check; the data was not moved"
+        )
+    )]
+    BadCopy,
 }
 
 impl From<StorageError> for AppError {

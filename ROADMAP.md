@@ -377,6 +377,17 @@ uygulama penceresinde denenmedi, Faz 5 bellek ve açılış ölçümü yapılmad
 - Erişim anahtarı diğer sırlar gibi şifreli saklanır ve arayüze geri verilmez.
 - Gerçek bir model sunucusuyla denenmedi; akış sahte bir OpenAI uyumlu sunucuyla test edildi.
 
+### Veri klasörü
+
+- [x] Ayarlar'dan bütün verilerin duracağı klasörü seçme (2026-12-26, istek üzerine eklendi)
+
+- Veritabanı, `bodies/` ve varsa `master.key` birlikte taşınır; geçişten önce kopya denetlenir. Eski veritabanı
+  silinmez, `apilet-old-<zaman>.db` adıyla eski klasörde kalır.
+- Seçilen klasörde veritabanı varsa üzerine yazılmaz ve birleştirilmez; o veritabanı açılır.
+- Seçim, varsayılan klasördeki `data-folder.txt` dosyasında durur. Seçilen klasöre ulaşılamazsa boş veritabanı
+  oluşturulmaz, açık hata gösterilir. 0.9.0 ve öncesi bu dosyayı okumaz; varsayılan klasörü kullanır.
+- Ağ klasörü kabul edilmez: SQLite'ın WAL kipi ağ üzerinde güvenilir değildir.
+
 ### Kurulum paketleri
 
 - [x] Küçük normal paket ve ayrı çevrimdışı paket (2026-12-26, istek üzerine eklendi)

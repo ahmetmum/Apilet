@@ -1,15 +1,27 @@
 import { useId, useState } from "react";
 import { t } from "../../shared/i18n";
-import { type AiSettings, errorMessage, listAiModels, saveAiSettings } from "../../shared/ipc";
+import {
+  type AiSettings,
+  changeDataFolder,
+  type DataFolder,
+  errorMessage,
+  listAiModels,
+  saveAiSettings,
+} from "../../shared/ipc";
 import { attempt } from "../../shared/notice";
+import { reloadApp } from "../../shared/reload";
 import { LabeledRow } from "../../shared/ui/LabeledRow";
 import { Modal } from "../../shared/ui/Modal";
 import { useAi } from "../ai/store";
+import { flushTabs } from "../request/persistence";
+import { DataFolderSection } from "./DataFolderSection";
 
 const EMPTY: AiSettings = { url: "", model: "", verify_tls: true, has_key: false, key: null };
 
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
-  const [draft, setDraft] = useState(useAi.getState().settings ?? EMPTY);
+  const [initial] = useState(() => useAi.getState().settings ?? EMPTY);
+  const [draft, setDraft] = useState(initial);
+  const [folder, setFolder] = useState<DataFolder | null>(null);
   const [models, setModels] = useState<string[]>([]);
   const [message, setMessage] = useState<{ text: string; failed: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -17,12 +29,23 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const hasUrl = draft.url.trim() !== "";
   const change = (patch: Partial<AiSettings>) => setDraft((current) => ({ ...current, ...patch }));
 
-  const save = () =>
-    void attempt(async () => {
-      await saveAiSettings(draft);
-      await useAi.getState().load();
+  const save = async () => {
+    setBusy(true);
+    await attempt(async () => {
+      // Veritabanı açılamadığında da klasör seçilebilsin diye değişmeyen ayar yazılmaz.
+      if (draft !== initial) {
+        await saveAiSettings(draft);
+        await useAi.getState().load();
+      }
+      if (folder) {
+        await flushTabs();
+        await changeDataFolder(folder.path);
+        reloadApp();
+      }
       onClose();
     });
+    setBusy(false);
+  };
 
   const fetchModels = async () => {
     setBusy(true);
@@ -41,11 +64,11 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   return (
     <Modal
       title={t("Uygulama ayarları")}
-      confirmLabel={t("Kaydet")}
+      confirmLabel={folder === null ? t("Kaydet") : folder.has_data ? t("Kaydet ve klasörü aç") : t("Kaydet ve taşı")}
       confirmDisabled={busy || (hasUrl && draft.model.trim() === "")}
       wide
-      onConfirm={save}
-      onCancel={onClose}
+      onConfirm={() => void save()}
+      onCancel={() => !busy && onClose()}
     >
       <h3 className="font-semibold">{t("Yapay zekâ (isteğe bağlı)")}</h3>
       <p className="text-muted">
@@ -118,6 +141,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           {message.text}
         </p>
       )}
+      <hr className="border-line" />
+      <DataFolderSection selected={folder} disabled={busy} onSelect={setFolder} />
     </Modal>
   );
 }

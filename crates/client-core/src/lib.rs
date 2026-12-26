@@ -3,6 +3,7 @@
 pub mod ai;
 pub mod codegen;
 pub mod console;
+pub mod data_folder;
 pub mod docs;
 pub mod environment;
 pub mod error;
