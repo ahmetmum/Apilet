@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Apilet 0.9.0 Technical Guide</title>
+<title>Apilet 0.10.0 Technical Guide</title>
 <style>
 :root{color-scheme:light dark;--page:light-dark(#fff,#14181f);--panel:light-dark(#f3f6fa,#1b212b);--line:light-dark(#d5dce6,#333d4b);--ink:light-dark(#18202b,#e3e8ef);--muted:light-dark(#546172,#9ba8b8);--brand:light-dark(#003087,#8fb4ff);--warn:light-dark(#8a4b00,#f0b75a);--warnbg:light-dark(#fff5e5,#33270f)}
 *{box-sizing:border-box}
@@ -78,7 +78,7 @@ svg.seq text.s{paint-order:stroke;stroke:var(--page);stroke-width:5;stroke-linej
 <main>
 <header>
 <h1>Apilet Technical Guide</h1>
-<p>Architecture, topology, installation and usage. Version 0.9.0, 26 December 2026.</p>
+<p>Architecture, topology, installation and usage. Version 0.10.0, 26 December 2026.</p>
 </header>
 
 <h2 id="overview" style="margin-top:0">Overview</h2>
@@ -162,7 +162,7 @@ svg.seq text.s{paint-order:stroke;stroke:var(--page);stroke-width:5;stroke-linej
 </ul>
 
 <h2 id="data">Data storage</h2>
-<p>All data is in one folder:</p>
+<p>All data is in one folder. The default location is:</p>
 <pre><code>%LOCALAPPDATA%\dev.apilet.desktop\
   apilet.db      database (-wal and -shm files may sit next to it)
   bodies\        response bodies in history, encrypted</code></pre>
@@ -176,6 +176,16 @@ svg.seq text.s{paint-order:stroke;stroke:var(--page);stroke-width:5;stroke-linej
 <tr><td><code>history</code></td><td>Sent requests. The default limit is 500 entries per workspace</td></tr>
 <tr><td><code>settings</code></td><td>Application settings such as the theme, language and window size</td></tr>
 </tbody></table></div>
+
+<h3>Changing the data folder</h3>
+<p>To change the folder, open <strong>Settings</strong> with the gear icon at the top right, pick a folder with <strong>Choose folder…</strong> and press <strong>Save and move</strong>. All data moves together; you do not need to restart the app.</p>
+<ul>
+<li>The old database is not deleted; it stays in the old folder as a backup named <code>apilet-old-….db</code>.</li>
+<li>If the chosen folder already contains Apilet data, it is not overwritten or merged; that data is opened.</li>
+<li>If the folder cannot be reached (for example, the drive is not connected), no empty database is created and an error is shown.</li>
+<li>A network folder cannot be chosen; the database could be damaged over a network.</li>
+<li>If the folder is copied to another computer, the requests open but the stored passwords and tokens cannot be read.</li>
+</ul>
 
 <h2 id="security">Security</h2>
 <h3>What is encrypted</h3>
@@ -198,15 +208,15 @@ svg.seq text.s{paint-order:stroke;stroke:var(--page);stroke-width:5;stroke-linej
 <li>Choose a package and download it:
 <div class="table"><table>
 <thead><tr><th>Package</th><th>Size</th><th>When to use it</th></tr></thead><tbody>
-<tr><td><a href="https://github.com/ahmetmum/Apilet/releases/download/v0.9.0/Apilet_0.9.0_x64-setup.exe">Standard installer</a></td><td>about 6 MB</td><td>With internet access. WebView2 is downloaded from Microsoft and installed only if the computer does not have it</td></tr>
-<tr><td><a href="https://github.com/ahmetmum/Apilet/releases/download/v0.9.0/Apilet_0.9.0_x64-offline-setup.exe">Offline installer</a></td><td>about 290 MB</td><td>Without internet access. WebView2 is included in the package</td></tr>
+<tr><td><a href="https://github.com/ahmetmum/Apilet/releases/download/v0.10.0/Apilet_0.10.0_x64-setup.exe">Standard installer</a></td><td>about 6 MB</td><td>With internet access. WebView2 is downloaded from Microsoft and installed only if the computer does not have it</td></tr>
+<tr><td><a href="https://github.com/ahmetmum/Apilet/releases/download/v0.10.0/Apilet_0.10.0_x64-offline-setup.exe">Offline installer</a></td><td>about 290 MB</td><td>Without internet access. WebView2 is included in the package</td></tr>
 </tbody></table></div></li>
-<li>Optionally check that the file is intact. The value must match the SHA-256 on the <a href="https://github.com/ahmetmum/Apilet/releases/tag/v0.9.0">release page</a>:
-<pre><code>(Get-FileHash .\Apilet_0.9.0_x64-setup.exe).Hash.ToLower()</code></pre></li>
+<li>Optionally check that the file is intact. The value must match the SHA-256 on the <a href="https://github.com/ahmetmum/Apilet/releases/tag/v0.10.0">release page</a>:
+<pre><code>(Get-FileHash .\Apilet_0.10.0_x64-setup.exe).Hash.ToLower()</code></pre></li>
 <li>Run the file. It installs for the current user only. If WebView2 cannot be installed, setup stops and offers to open Microsoft's download page.</li>
 <li>Open Apilet from the Start menu.</li>
 </ol>
-<div class="note"><strong>SmartScreen warning:</strong> the 0.9.0 package is not signed, so Windows may warn about an unknown publisher. Check the hash before continuing. Corporate policy may block unsigned files altogether; if so, contact your IT team.</div>
+<div class="note"><strong>SmartScreen warning:</strong> the 0.10.0 package is not signed, so Windows may warn about an unknown publisher. Check the hash before continuing. Corporate policy may block unsigned files altogether; if so, contact your IT team.</div>
 
 <h2 id="build">Building from source</h2>
 <p>You need Windows, Rust (MSVC toolchain), Visual Studio C++ Build Tools and Node.js LTS.</p>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Apilet 0.9.0 Teknik Kılavuz</title>
+<title>Apilet 0.10.0 Teknik Kılavuz</title>
 <style>
 :root{color-scheme:light dark;--page:light-dark(#fff,#14181f);--panel:light-dark(#f3f6fa,#1b212b);--line:light-dark(#d5dce6,#333d4b);--ink:light-dark(#18202b,#e3e8ef);--muted:light-dark(#546172,#9ba8b8);--brand:light-dark(#003087,#8fb4ff);--warn:light-dark(#8a4b00,#f0b75a);--warnbg:light-dark(#fff5e5,#33270f)}
 *{box-sizing:border-box}
@@ -79,7 +79,7 @@ svg.seq text.s{paint-order:stroke;stroke:var(--page);stroke-width:5;stroke-linej
 <main>
 <header>
 <h1>Apilet Teknik Kılavuz</h1>
-<p>Mimari, topoloji, kurulum ve kullanım. Sürüm 0.9.0, 26 Aralık 2026.</p>
+<p>Mimari, topoloji, kurulum ve kullanım. Sürüm 0.10.0, 26 Aralık 2026.</p>
 </header>
 
 <h2 id="genel" style="margin-top:0">Genel bakış</h2>
@@ -166,7 +166,7 @@ svg.seq text.s{paint-order:stroke;stroke:var(--page);stroke-width:5;stroke-linej
 </ul>
 
 <h2 id="veri">Veri saklama</h2>
-<p>Bütün veriler tek klasördedir:</p>
+<p>Bütün veriler tek klasördedir. Varsayılan yer:</p>
 <pre><code>%LOCALAPPDATA%\dev.apilet.desktop\
   apilet.db      veritabanı (yanında -wal ve -shm dosyaları olabilir)
   bodies\        geçmişteki yanıt gövdeleri, şifreli</code></pre>
@@ -180,6 +180,16 @@ svg.seq text.s{paint-order:stroke;stroke:var(--page);stroke-width:5;stroke-linej
 <tr><td><code>history</code></td><td>Gönderilen istekler. Varsayılan sınır workspace başına 500 kayıttır</td></tr>
 <tr><td><code>settings</code></td><td>Tema, dil ve pencere ölçüsü gibi uygulama ayarları</td></tr>
 </tbody></table></div>
+
+<h3>Veri klasörünü değiştirme</h3>
+<p>Klasörü değiştirmek için sağ üstteki dişliden <strong>Uygulama ayarları</strong>'nı açın, <strong>Klasör seç…</strong> ile klasörü seçip <strong>Kaydet ve taşı</strong>'ya basın. Bütün veriler birlikte taşınır; uygulamayı yeniden açmanız gerekmez.</p>
+<ul>
+<li>Eski veritabanı silinmez; eski klasörde <code>apilet-old-….db</code> adıyla yedek olarak kalır.</li>
+<li>Seçtiğiniz klasörde Apilet verisi varsa üzerine yazılmaz ve birleştirilmez; o veriler açılır.</li>
+<li>Klasöre ulaşılamazsa (örneğin sürücü takılı değilse) boş veritabanı oluşturulmaz, hata gösterilir.</li>
+<li>Ağ klasörü seçilemez; veritabanı ağ üzerinde bozulabilir.</li>
+<li>Klasör başka bir bilgisayara kopyalanırsa istekler açılır, kayıtlı parola ve token'lar okunamaz.</li>
+</ul>
 
 <h2 id="guvenlik">Güvenlik</h2>
 <h3>Şifrelenenler</h3>
@@ -202,15 +212,15 @@ svg.seq text.s{paint-order:stroke;stroke:var(--page);stroke-width:5;stroke-linej
 <li>Paketi seçip indirin:
 <div class="table"><table>
 <thead><tr><th>Paket</th><th>Boyut</th><th>Ne zaman</th></tr></thead><tbody>
-<tr><td><a href="https://github.com/ahmetmum/Apilet/releases/download/v0.9.0/Apilet_0.9.0_x64-setup.exe">Normal kurulum</a></td><td>yaklaşık 6 MB</td><td>İnternet varsa. WebView2 yalnızca bilgisayarda yoksa Microsoft'tan indirilip kurulur</td></tr>
-<tr><td><a href="https://github.com/ahmetmum/Apilet/releases/download/v0.9.0/Apilet_0.9.0_x64-offline-setup.exe">Çevrimdışı kurulum</a></td><td>yaklaşık 290 MB</td><td>İnternet yoksa. WebView2 paketin içindedir</td></tr>
+<tr><td><a href="https://github.com/ahmetmum/Apilet/releases/download/v0.10.0/Apilet_0.10.0_x64-setup.exe">Normal kurulum</a></td><td>yaklaşık 6 MB</td><td>İnternet varsa. WebView2 yalnızca bilgisayarda yoksa Microsoft'tan indirilip kurulur</td></tr>
+<tr><td><a href="https://github.com/ahmetmum/Apilet/releases/download/v0.10.0/Apilet_0.10.0_x64-offline-setup.exe">Çevrimdışı kurulum</a></td><td>yaklaşık 290 MB</td><td>İnternet yoksa. WebView2 paketin içindedir</td></tr>
 </tbody></table></div></li>
-<li>İsterseniz dosyanın bozulmadığını denetleyin. Çıkan değer, <a href="https://github.com/ahmetmum/Apilet/releases/tag/v0.9.0">sürüm sayfasındaki</a> SHA-256 ile aynı olmalıdır:
-<pre><code>(Get-FileHash .\Apilet_0.9.0_x64-setup.exe).Hash.ToLower()</code></pre></li>
+<li>İsterseniz dosyanın bozulmadığını denetleyin. Çıkan değer, <a href="https://github.com/ahmetmum/Apilet/releases/tag/v0.10.0">sürüm sayfasındaki</a> SHA-256 ile aynı olmalıdır:
+<pre><code>(Get-FileHash .\Apilet_0.10.0_x64-setup.exe).Hash.ToLower()</code></pre></li>
 <li>Dosyayı çalıştırın. Kurulum yalnızca geçerli kullanıcı içindir. WebView2 kurulamazsa kurulum durur ve isterseniz Microsoft'un indirme sayfasını açar.</li>
 <li>Başlat menüsünden Apilet'i açın.</li>
 </ol>
-<div class="note"><strong>SmartScreen uyarısı:</strong> 0.9.0 paketi imzalı değildir. Windows "bilinmeyen yayımcı" uyarısı gösterebilir. Devam etmeden önce özet değerini denetleyin. Kurumsal politikalar imzasız dosyayı tamamen engelleyebilir; o durumda BT ekibinize başvurun.</div>
+<div class="note"><strong>SmartScreen uyarısı:</strong> 0.10.0 paketi imzalı değildir. Windows "bilinmeyen yayımcı" uyarısı gösterebilir. Devam etmeden önce özet değerini denetleyin. Kurumsal politikalar imzasız dosyayı tamamen engelleyebilir; o durumda BT ekibinize başvurun.</div>
 
 <h2 id="derleme">Kaynaktan derleme</h2>
 <p>Gerekenler: Windows, Rust (MSVC araç zinciri), Visual Studio C++ Build Tools ve Node.js LTS.</p>
