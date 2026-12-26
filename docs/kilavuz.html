@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Apilet 0.8.1 Teknik Kılavuz</title>
+<title>Apilet 0.8.2 Teknik Kılavuz</title>
 <style>
 :root{color-scheme:light dark;--page:light-dark(#fff,#14181f);--panel:light-dark(#f3f6fa,#1b212b);--line:light-dark(#d5dce6,#333d4b);--ink:light-dark(#18202b,#e3e8ef);--muted:light-dark(#546172,#9ba8b8);--brand:light-dark(#003087,#8fb4ff);--warn:light-dark(#8a4b00,#f0b75a);--warnbg:light-dark(#fff5e5,#33270f)}
 *{box-sizing:border-box}
@@ -79,7 +79,7 @@ svg.seq text.s{paint-order:stroke;stroke:var(--page);stroke-width:5;stroke-linej
 <main>
 <header>
 <h1>Apilet Teknik Kılavuz</h1>
-<p>Mimari, topoloji, kurulum ve kullanım. Sürüm 0.8.1, 26 Aralık 2026.</p>
+<p>Mimari, topoloji, kurulum ve kullanım. Sürüm 0.8.2, 26 Aralık 2026.</p>
 </header>
 
 <h2 id="genel" style="margin-top:0">Genel bakış</h2>
@@ -202,15 +202,15 @@ svg.seq text.s{paint-order:stroke;stroke:var(--page);stroke-width:5;stroke-linej
 <li>Paketi seçip indirin:
 <div class="table"><table>
 <thead><tr><th>Paket</th><th>Boyut</th><th>Ne zaman</th></tr></thead><tbody>
-<tr><td><a href="https://github.com/ahmetmum/Apilet/releases/download/v0.8.1/Apilet_0.8.1_x64-setup.exe">Normal kurulum</a></td><td>yaklaşık 6 MB</td><td>İnternet varsa. WebView2 yalnızca bilgisayarda yoksa Microsoft'tan indirilip kurulur</td></tr>
-<tr><td><a href="https://github.com/ahmetmum/Apilet/releases/download/v0.8.1/Apilet_0.8.1_x64-offline-setup.exe">Çevrimdışı kurulum</a></td><td>yaklaşık 290 MB</td><td>İnternet yoksa. WebView2 paketin içindedir</td></tr>
+<tr><td><a href="https://github.com/ahmetmum/Apilet/releases/download/v0.8.2/Apilet_0.8.2_x64-setup.exe">Normal kurulum</a></td><td>yaklaşık 6 MB</td><td>İnternet varsa. WebView2 yalnızca bilgisayarda yoksa Microsoft'tan indirilip kurulur</td></tr>
+<tr><td><a href="https://github.com/ahmetmum/Apilet/releases/download/v0.8.2/Apilet_0.8.2_x64-offline-setup.exe">Çevrimdışı kurulum</a></td><td>yaklaşık 290 MB</td><td>İnternet yoksa. WebView2 paketin içindedir</td></tr>
 </tbody></table></div></li>
-<li>İsterseniz dosyanın bozulmadığını denetleyin. Çıkan değer, <a href="https://github.com/ahmetmum/Apilet/releases/tag/v0.8.1">sürüm sayfasındaki</a> SHA-256 ile aynı olmalıdır:
-<pre><code>(Get-FileHash .\Apilet_0.8.1_x64-setup.exe).Hash.ToLower()</code></pre></li>
+<li>İsterseniz dosyanın bozulmadığını denetleyin. Çıkan değer, <a href="https://github.com/ahmetmum/Apilet/releases/tag/v0.8.2">sürüm sayfasındaki</a> SHA-256 ile aynı olmalıdır:
+<pre><code>(Get-FileHash .\Apilet_0.8.2_x64-setup.exe).Hash.ToLower()</code></pre></li>
 <li>Dosyayı çalıştırın. Kurulum yalnızca geçerli kullanıcı içindir. WebView2 kurulamazsa kurulum durur ve isterseniz Microsoft'un indirme sayfasını açar.</li>
 <li>Başlat menüsünden Apilet'i açın.</li>
 </ol>
-<div class="note"><strong>SmartScreen uyarısı:</strong> 0.8.1 paketi imzalı değildir. Windows "bilinmeyen yayımcı" uyarısı gösterebilir. Devam etmeden önce özet değerini denetleyin. Kurumsal politikalar imzasız dosyayı tamamen engelleyebilir; o durumda BT ekibinize başvurun.</div>
+<div class="note"><strong>SmartScreen uyarısı:</strong> 0.8.2 paketi imzalı değildir. Windows "bilinmeyen yayımcı" uyarısı gösterebilir. Devam etmeden önce özet değerini denetleyin. Kurumsal politikalar imzasız dosyayı tamamen engelleyebilir; o durumda BT ekibinize başvurun.</div>
 
 <h2 id="derleme">Kaynaktan derleme</h2>
 <p>Gerekenler: Windows, Rust (MSVC araç zinciri), Visual Studio C++ Build Tools ve Node.js LTS.</p>
@@ -244,6 +244,7 @@ npm test</code></pre>
 <li><strong>Gönder</strong>'e basın. Süren istek aynı düğmeden iptal edilir.</li>
 <li><kbd>Ctrl</kbd>+<kbd>S</kbd> ile bir koleksiyona kaydedin.</li>
 </ol>
+<p>Koleksiyonu ve geçmişi olmayan workspace'te bu akış yanıt alanında çizimle de gösterilir.</p>
 <p><strong>Konsol</strong> düğmesi, gerçekten giden header'ları, yönlendirmeleri ve bağlantı, TLS, bekleme sürelerini gösterir. Zaman aşımı, yönlendirme, vekil, ek CA dosyası ve SSL doğrulaması isteğin <strong>Ayarlar</strong> sekmesindedir.</p>
 
 <h2 id="degiskenler">Ortam ve değişkenler</h2>

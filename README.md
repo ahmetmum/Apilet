@@ -17,7 +17,7 @@
 
 ![Apilet: Swagger'dan gelen açıklama ve alan türlerini gösteren Belge sekmesi](docs/ekran-belge.jpg)
 
-<sub>0.8.1 arayüzü, örnek veriyle. Sırasıyla ana ekran, isteği koda dönüştürme penceresi ve Belge sekmesi. Arayüz Türkçe ve İngilizcedir; dil, üst çubuktan seçilir.</sub>
+<sub>0.8.2 arayüzü, örnek veriyle. Sırasıyla ana ekran, isteği koda dönüştürme penceresi ve Belge sekmesi. Arayüz Türkçe ve İngilizcedir; dil, üst çubuktan seçilir.</sub>
 
 ## Neden Apilet?
 
@@ -42,16 +42,16 @@
 
 ## İndirme
 
-Apilet 0.8.1, Windows 64 bit:
+Apilet 0.8.2, Windows 64 bit:
 
 | Paket | Boyut | Ne zaman |
 |---|---|---|
-| [Normal kurulum](https://github.com/ahmetmum/Apilet/releases/download/v0.8.1/Apilet_0.8.1_x64-setup.exe) | yaklaşık 6 MB | İnternet varsa. WebView2 yalnızca bilgisayarda yoksa Microsoft'tan indirilip kurulur |
-| [Çevrimdışı kurulum](https://github.com/ahmetmum/Apilet/releases/download/v0.8.1/Apilet_0.8.1_x64-offline-setup.exe) | yaklaşık 290 MB | İnternet yoksa. WebView2 paketin içindedir |
+| [Normal kurulum](https://github.com/ahmetmum/Apilet/releases/download/v0.8.2/Apilet_0.8.2_x64-setup.exe) | yaklaşık 6 MB | İnternet varsa. WebView2 yalnızca bilgisayarda yoksa Microsoft'tan indirilip kurulur |
+| [Çevrimdışı kurulum](https://github.com/ahmetmum/Apilet/releases/download/v0.8.2/Apilet_0.8.2_x64-offline-setup.exe) | yaklaşık 290 MB | İnternet yoksa. WebView2 paketin içindedir |
 
 Windows 11'de ve güncel Windows 10'ların çoğunda WebView2 hazır gelir; o zaman normal kurulum da hiçbir şey indirmez. WebView2 kurulamazsa kurulum durur ve isterseniz Microsoft'un indirme sayfasını açar.
 
-Paket imzalı değildir; Windows SmartScreen uyarı gösterebilir. SHA-256 değeri ve sürüm notları [Releases](https://github.com/ahmetmum/Apilet/releases/tag/v0.8.1) sayfasındadır.
+Paket imzalı değildir; Windows SmartScreen uyarı gösterebilir. SHA-256 değeri ve sürüm notları [Releases](https://github.com/ahmetmum/Apilet/releases/tag/v0.8.2) sayfasındadır.
 
 ## Kaynaktan derleme
 
