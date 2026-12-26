@@ -15,7 +15,9 @@
 
 ![Apilet: window that turns a request into C# code, with the token masked](docs/ekran-kod-en.jpg)
 
-<sub>The 0.7.0 interface with sample data: the main window above, the code generation window below. The interface is in English and Turkish; choose the language in the top bar.</sub>
+![Apilet: Docs tab with the descriptions and field types from Swagger](docs/ekran-belge-en.jpg)
+
+<sub>The 0.8.0 interface with sample data: the main window, the code generation window and the Docs tab. The interface is in English and Turkish; choose the language in the top bar.</sub>
 
 ## Why Apilet?
 
@@ -32,6 +34,7 @@
 | Organization | Workspaces, collections, folders, tabs, history, search with `Ctrl+K` |
 | Variables | `{{variable}}`, color-coded environments, global and workspace layers, secret variables |
 | Import | Apilet collection, OpenAPI 3.x, Swagger 2.0 (JSON), Postman Collection v2.1, cURL |
+| Docs | Descriptions, field types and example responses from OpenAPI and Swagger; a warning when a value does not fit the type |
 | Export | A single collection or a JSON backup of all data; secrets are not written |
 | Code generation | cURL, C# (HttpClient, RestSharp, Flurl), Java (HttpClient, OkHttp, Apache HttpClient 5), Python (requests, httpx, aiohttp), Node.js (fetch, axios, got); secrets are masked unless you ask for them |
 | Language | English and Turkish interface; the first launch follows the system language |
@@ -39,16 +42,16 @@
 
 ## Download
 
-Apilet 0.7.0, 64-bit Windows:
+Apilet 0.8.0, 64-bit Windows:
 
 | Package | Size | When to use it |
 |---|---|---|
-| [Standard installer](https://github.com/ahmetmum/Apilet/releases/download/v0.7.0/Apilet_0.7.0_x64-setup.exe) | about 6 MB | With internet access. WebView2 is downloaded from Microsoft and installed only if the computer does not have it |
-| [Offline installer](https://github.com/ahmetmum/Apilet/releases/download/v0.7.0/Apilet_0.7.0_x64-offline-setup.exe) | about 290 MB | Without internet access. WebView2 is included in the package |
+| [Standard installer](https://github.com/ahmetmum/Apilet/releases/download/v0.8.0/Apilet_0.8.0_x64-setup.exe) | about 6 MB | With internet access. WebView2 is downloaded from Microsoft and installed only if the computer does not have it |
+| [Offline installer](https://github.com/ahmetmum/Apilet/releases/download/v0.8.0/Apilet_0.8.0_x64-offline-setup.exe) | about 290 MB | Without internet access. WebView2 is included in the package |
 
 Windows 11 and most up-to-date Windows 10 computers already have WebView2; the standard installer then downloads nothing. If WebView2 cannot be installed, setup stops and offers to open Microsoft's download page.
 
-The package is not signed, so Windows SmartScreen may show a warning. The SHA-256 hash and release notes are on the [Releases](https://github.com/ahmetmum/Apilet/releases/tag/v0.7.0) page.
+The package is not signed, so Windows SmartScreen may show a warning. The SHA-256 hash and release notes are on the [Releases](https://github.com/ahmetmum/Apilet/releases/tag/v0.8.0) page.
 
 ## Building from source
 
