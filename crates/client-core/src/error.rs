@@ -19,6 +19,8 @@ pub enum ErrorCode {
     Redirect,
     Auth,
     NtlmRejected,
+    /// Model sunucusu yanıt vermedi veya yanıtı kullanılamadı.
+    Ai,
     Internal,
 }
 

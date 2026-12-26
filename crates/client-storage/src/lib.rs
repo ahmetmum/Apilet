@@ -1,5 +1,6 @@
 //! SQLite tabanlı kalıcı depolama.
 
+mod ai;
 mod backup;
 mod database;
 #[cfg(windows)]

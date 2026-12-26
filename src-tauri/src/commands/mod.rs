@@ -1,3 +1,4 @@
+pub mod ai;
 pub mod environments;
 pub mod http;
 pub mod import;

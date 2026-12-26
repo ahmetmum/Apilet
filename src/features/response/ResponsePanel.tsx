@@ -1,10 +1,13 @@
-import { Inbox, LoaderCircle } from "lucide-react";
+import { Inbox, LoaderCircle, Sparkles } from "lucide-react";
+import { useState } from "react";
 import { formatBytes, formatDuration, statusColor } from "../../shared/format";
 import { t } from "../../shared/i18n";
-import type { RedirectHop, ResponseHeader, ResponseSummary } from "../../shared/ipc";
+import type { AiTask, RedirectHop, ResponseHeader, ResponseSummary } from "../../shared/ipc";
 import { EmptyState } from "../../shared/ui/EmptyState";
 import { Skeleton } from "../../shared/ui/Skeleton";
 import { Tabs } from "../../shared/ui/Tabs";
+import { AiDialog } from "../ai/AiDialog";
+import { useAiReady } from "../ai/store";
 import { useHistory } from "../history/store";
 import type { Tab } from "../request/store";
 import { useLibrary } from "../workspaces/store";
@@ -23,10 +26,43 @@ function useUnusedWorkspace() {
   );
 }
 
-export function ResponsePanel({ tab: { sendingId, result, error } }: { tab: Tab }) {
+/** Başarısız sonucu modele anlatan iş; başarılı yanıtta `null`. */
+function explainTask({ result, error }: Tab): AiTask | null {
+  if (error !== null) return error.code === "cancelled" ? null : { type: "explain_error", message: error.message };
+  if (result === null || result.response.status < 400) return null;
+  const { status, status_text, headers, redirects } = result.response;
+  return {
+    type: "explain_response",
+    id: result.id,
+    status,
+    status_text,
+    headers,
+    credentials_dropped: redirects.some((hop) => hop.credentials_dropped),
+  };
+}
+
+function ExplainButton({ tab }: { tab: Tab }) {
+  const [open, setOpen] = useState(false);
+  const ready = useAiReady();
+  const task = explainTask(tab);
+  if (!ready || task === null) return null;
+  return (
+    <div className="p-3 pb-0">
+      <button type="button" className="button" onClick={() => setOpen(true)}>
+        <Sparkles aria-hidden className="size-4" />
+        {t("Neden oldu?")}
+      </button>
+      {open && <AiDialog tab={tab} task={task} onClose={() => setOpen(false)} />}
+    </div>
+  );
+}
+
+export function ResponsePanel({ tab }: { tab: Tab }) {
+  const { sendingId, result, error } = tab;
   const unused = useUnusedWorkspace();
   return (
     <section aria-label={t("Yanıt")} className="flex min-h-0 flex-col bg-panel">
+      {sendingId === null && <ExplainButton key={result?.id ?? tab.id} tab={tab} />}
       {sendingId !== null ? (
         <div className="flex min-h-0 flex-1 flex-col gap-4 p-3">
           <p role="status" className="flex items-center gap-2 text-muted">

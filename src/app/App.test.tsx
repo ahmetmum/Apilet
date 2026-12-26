@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { useAi } from "../features/ai/store";
 import { useConsole } from "../features/console/store";
 import { useEnvironments } from "../features/environments/store";
 import { useHistory } from "../features/history/store";
@@ -31,6 +32,7 @@ const calls = (command: string) =>
 
 beforeEach(() => {
   handlers = {
+    get_ai_settings: () => null,
     get_theme: () => "system",
     set_theme: () => null,
     open_workspace: () => ({ workspace, environment_id: null, tree: emptyTree, tabs: [] }),
@@ -52,6 +54,7 @@ beforeEach(() => {
   useLibrary.setState({ workspaces: [], current: null, tree: emptyTree });
   useEnvironments.setState({ environments: [], activeId: null, previews: new Map() });
   useHistory.setState({ workspaceId: null, items: [] });
+  useAi.setState({ settings: null });
   useConsole.setState({ open: false, entries: [] });
   useNotice.setState({ message: null });
 });

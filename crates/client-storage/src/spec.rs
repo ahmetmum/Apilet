@@ -144,6 +144,9 @@ pub(crate) fn delete_orphan_secrets(connection: &Connection) -> Result<(), Stora
              UNION ALL
              SELECT json_extract(draft_json, '$.secret_id') FROM tabs
               WHERE json_extract(draft_json, '$.secret_id') IS NOT NULL
+             UNION ALL
+             SELECT json_extract(value, '$.secret_id') FROM settings
+              WHERE key = 'ai' AND json_extract(value, '$.secret_id') IS NOT NULL
          )",
         [],
     )?;

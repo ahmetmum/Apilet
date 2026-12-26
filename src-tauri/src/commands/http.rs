@@ -129,7 +129,7 @@ pub async fn pick_file(window: WebviewWindow) -> Option<String> {
     Some(file.path().to_string_lossy().into_owned())
 }
 
-async fn with_session<T: Send + 'static>(
+pub(super) async fn with_session<T: Send + 'static>(
     session: &Arc<HttpSession>,
     work: impl FnOnce(&HttpSession) -> Result<T, HttpError> + Send + 'static,
 ) -> Result<T, AppError> {

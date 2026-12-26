@@ -365,6 +365,18 @@ uygulama penceresinde denenmedi, Faz 5 bellek ve açılış ölçümü yapılmad
 - 0,25 saniyeden kısa beklemede görünmez; hareketi azalt ayarı açıksa sabit durur.
 - Yerel veritabanından gelen listelerde kullanılmaz.
 
+### Ayarlar ve yapay zekâ
+
+- [x] Ayarlar penceresi ve isteğe bağlı, OpenAI uyumlu model sunucusu (2026-12-26, istek üzerine eklendi)
+
+- Adres girilmedikçe yapay zekâ düğmeleri görünmez. Sunucuya yalnızca kullanıcı düğmeye basınca bağlanılır.
+- "Neden oldu?" hata mesajını veya 4xx/5xx yanıtı açıklatır. "Örnek veri üret" belgeye göre parametre ve
+  gövde önerir; öneri, kullanıcı uygulamadan isteğe yazılmaz ve istek kendiliğinden gönderilmez.
+- Gidecek metin önce gösterilir. Sır değişkenleri, kimlik bilgileri ve adı sır çağrıştıran alanlar maskelenir;
+  adı sıradan olan bir alandaki sır tanınamaz. Yanıt gövdesinin en fazla ilk 8.000 karakteri eklenir.
+- Erişim anahtarı diğer sırlar gibi şifreli saklanır ve arayüze geri verilmez.
+- Gerçek bir model sunucusuyla denenmedi; akış sahte bir OpenAI uyumlu sunucuyla test edildi.
+
 ### Kurulum paketleri
 
 - [x] Küçük normal paket ve ayrı çevrimdışı paket (2026-12-26, istek üzerine eklendi)

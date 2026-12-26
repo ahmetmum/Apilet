@@ -1,5 +1,8 @@
 // Tauri `invoke` yalnızca bu klasörden çağrılır. Tipler Rust'tan üretilir (`cargo test`).
 import { invoke } from "@tauri-apps/api/core";
+import type { AiFill } from "./generated/AiFill";
+import type { AiSettings } from "./generated/AiSettings";
+import type { AiTask } from "./generated/AiTask";
 import type { AppError } from "./generated/AppError";
 import type { BodyChunk } from "./generated/BodyChunk";
 import type { ConsoleEntry } from "./generated/ConsoleEntry";
@@ -12,6 +15,7 @@ import type { ImportSummary } from "./generated/ImportSummary";
 import type { Language } from "./generated/Language";
 import type { NodeRef } from "./generated/NodeRef";
 import type { Placement } from "./generated/Placement";
+import type { RequestDocs } from "./generated/RequestDocs";
 import type { RequestSpec } from "./generated/RequestSpec";
 import type { SavedRequest } from "./generated/SavedRequest";
 import type { SendResult } from "./generated/SendResult";
@@ -38,7 +42,6 @@ export type { ParameterDocs } from "./generated/ParameterDocs";
 export type { ParameterPlace } from "./generated/ParameterPlace";
 export type { Proxy } from "./generated/Proxy";
 export type { RedirectHop } from "./generated/RedirectHop";
-export type { RequestDocs } from "./generated/RequestDocs";
 export type { RequestItem } from "./generated/RequestItem";
 export type { RequestOptions } from "./generated/RequestOptions";
 export type { ResponseDocs } from "./generated/ResponseDocs";
@@ -47,6 +50,9 @@ export type { ResponseSummary } from "./generated/ResponseSummary";
 export type { RestoredTab } from "./generated/RestoredTab";
 export type { Layer } from "./generated/Layer";
 export type {
+  AiFill,
+  AiSettings,
+  AiTask,
   AppError,
   BodyChunk,
   ConsoleEntry,
@@ -58,6 +64,7 @@ export type {
   Language,
   NodeRef,
   Placement,
+  RequestDocs,
   RequestSpec,
   SavedRequest,
   SendResult,
@@ -78,6 +85,20 @@ export const setTheme = (theme: ThemePreference) => invoke<void>("set_theme", { 
 export const getLanguage = () => invoke<Language | null>("get_language");
 /** Rust'ın ürettiği mesajların dilini de değiştirir. */
 export const setLanguage = (language: Language) => invoke<void>("set_language", { language });
+
+/** Model sunucusu girilmediyse `null` döner. */
+export const getAiSettings = () => invoke<AiSettings | null>("get_ai_settings");
+export const saveAiSettings = (settings: AiSettings) => invoke<void>("save_ai_settings", { settings });
+export const listAiModels = (id: string, settings: AiSettings) =>
+  invoke<string[]>("list_ai_models", { id, settings });
+/** Modele gidecek maskeli metni hazırlar; göndermez. */
+export const aiPrompt = (task: AiTask, spec: RequestSpec, docs: RequestDocs | null, workspaceId: string | null) =>
+  invoke<string>("ai_prompt", { task, spec, docs, workspaceId });
+/** `id`, `cancelRequest` ile vazgeçmek içindir. */
+export const aiExplain = (id: string, prompt: string, note: string) =>
+  invoke<string>("ai_explain", { id, prompt, note });
+export const aiFill = (id: string, prompt: string, note: string, spec: RequestSpec, docs: RequestDocs | null) =>
+  invoke<AiFill>("ai_fill", { id, prompt, note, spec, docs });
 
 /** İsteğin geçmişte bağlanacağı kayıtlar. */
 export interface SendContext {

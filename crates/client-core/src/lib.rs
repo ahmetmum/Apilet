@@ -1,5 +1,6 @@
 //! Modeller, değişken çözümleme ve ortak hata tipleri.
 
+pub mod ai;
 pub mod codegen;
 pub mod console;
 pub mod docs;

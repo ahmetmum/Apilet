@@ -374,6 +374,20 @@ in the real application window, and the Phase 5 memory and startup measurements 
 - It does not appear for waits under 0.25 seconds, and stays still if reduced motion is turned on.
 - It is not used for lists read from the local database.
 
+### Settings and AI
+
+- [x] A settings window and an optional OpenAI-compatible model server (added on request, 2026-12-26)
+
+- AI buttons stay hidden until an address is set. The server is contacted only when the user presses a button.
+- "What went wrong?" explains an error message or a 4xx/5xx response. "Generate sample data" suggests parameters
+  and a body from the documentation; nothing is written to the request until the user applies it, and the
+  request is never sent automatically.
+- The outgoing text is shown first. Secret variables, credentials and fields with secret-like names are masked;
+  a secret in an ordinarily named field cannot be recognised. At most the first 8,000 characters of the
+  response body are included.
+- The access key is stored encrypted like other secrets and is never returned to the interface.
+- Not tried with a real model server; the flow is tested against a fake OpenAI-compatible server.
+
 ### Installation packages
 
 - [x] A small standard package and a separate offline package (added on request, 2026-12-26)

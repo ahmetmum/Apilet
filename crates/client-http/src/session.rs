@@ -201,6 +201,28 @@ impl HttpSession {
         Ok((text?, url))
     }
 
+    /// İsteğin durum kodunu ve bütün yanıt metnini okur; hata durumlarında da metni verir.
+    pub async fn status_and_text(
+        &self,
+        id: &str,
+        spec: RequestSpec,
+    ) -> Result<(u16, String), HttpError> {
+        let summary = self.send(id, spec).await?;
+        let text = self.whole_text(id, &summary);
+        self.close_response(id);
+        Ok((summary.status, text?))
+    }
+
+    /// Açık yanıtın baş tarafı; ikili veya boş gövdede `None`.
+    pub fn text_sample(&self, id: &str) -> Result<Option<String>, HttpError> {
+        let body = self.body(id)?;
+        Ok(match body.kind() {
+            BodyKind::Json => body.formatted_json()?,
+            BodyKind::Text => Some(body.chunk(0)?.text),
+            BodyKind::Empty | BodyKind::Binary | BodyKind::NotStored => None,
+        })
+    }
+
     fn document_text(&self, id: &str, summary: &ResponseSummary) -> Result<String, HttpError> {
         if !(200..300).contains(&summary.status) {
             return Err(HttpError::Document(tr!(
@@ -210,6 +232,10 @@ impl HttpSession {
                 summary.status_text
             )));
         }
+        self.whole_text(id, summary)
+    }
+
+    fn whole_text(&self, id: &str, summary: &ResponseSummary) -> Result<String, HttpError> {
         if summary.size_bytes > MAX_DOCUMENT {
             return Err(HttpError::Document(
                 text("belge 32 MB'tan büyük", "the document is larger than 32 MB").into(),

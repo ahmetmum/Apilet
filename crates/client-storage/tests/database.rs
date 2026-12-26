@@ -2,6 +2,7 @@ mod support;
 
 use std::path::PathBuf;
 
+use client_core::ai::AiSettings;
 use client_core::{ThemePreference, WindowState};
 use client_storage::{Database, StorageError};
 use tempfile::TempDir;
@@ -98,6 +99,57 @@ fn window_state_survives_reopening() {
     }
     let database = support::open(&path).unwrap();
     assert_eq!(database.window().unwrap(), Some(window));
+}
+
+#[test]
+fn model_server_key_is_encrypted_kept_and_removed() {
+    let (_folder, path) = temp();
+    let settings = |has_key, key: Option<&str>| AiSettings {
+        url: "http://model/v1".into(),
+        model: "m".into(),
+        verify_tls: true,
+        has_key,
+        key: key.map(str::to_owned),
+    };
+    {
+        let database = support::open(&path).unwrap();
+        assert!(database.ai_settings().unwrap().is_none());
+        database
+            .set_ai_settings(settings(false, Some("cok-gizli-anahtar")))
+            .unwrap();
+    }
+    // Yeniden açılış sahipsiz sırları siler; bu anahtar kalmalı.
+    let database = support::open(&path).unwrap();
+    let stored = database.ai_settings().unwrap().unwrap();
+    assert!(stored.has_key && stored.key.is_none());
+    database.set_ai_settings(settings(true, None)).unwrap();
+    assert_eq!(
+        database.ai_key().unwrap().as_deref(),
+        Some("cok-gizli-anahtar")
+    );
+    for file in std::fs::read_dir(path.parent().unwrap()).unwrap() {
+        let file = file.unwrap().path();
+        if file.is_file() {
+            let bytes = std::fs::read(&file).unwrap();
+            assert!(
+                !bytes.windows(9).any(|part| part == b"cok-gizli"),
+                "{file:?}"
+            );
+        }
+    }
+
+    database.set_ai_settings(settings(false, None)).unwrap();
+    assert_eq!(database.ai_key().unwrap(), None);
+    let mut removed = settings(false, Some("x"));
+    removed.url = " ".into();
+    database.set_ai_settings(removed).unwrap();
+    assert!(database.ai_settings().unwrap().is_none());
+    let secrets: i64 = database
+        .read(|connection| {
+            Ok(connection.query_row("SELECT count(*) FROM secrets", [], |row| row.get(0))?)
+        })
+        .unwrap();
+    assert_eq!(secrets, 0);
 }
 
 #[test]

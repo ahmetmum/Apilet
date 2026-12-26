@@ -1,5 +1,6 @@
-import { Search, SquareTerminal, X } from "lucide-react";
+import { Search, Settings, SquareTerminal, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useAi } from "../features/ai/store";
 import { SearchDialog } from "../features/collections/SearchDialog";
 import { Sidebar } from "../features/collections/Sidebar";
 import { ConsolePanel } from "../features/console/ConsolePanel";
@@ -12,6 +13,7 @@ import { useActiveTab, useTabs } from "../features/request/store";
 import { TabBar } from "../features/request/TabBar";
 import { ResponsePanel } from "../features/response/ResponsePanel";
 import { LanguageSwitcher } from "../features/settings/LanguageSwitcher";
+import { SettingsDialog } from "../features/settings/SettingsDialog";
 import { ThemeSwitcher } from "../features/settings/ThemeSwitcher";
 import { useLibrary } from "../features/workspaces/store";
 import { t, useLanguage } from "../shared/i18n";
@@ -38,6 +40,7 @@ export function App() {
   const { open: consoleOpen, toggle: toggleConsole } = useConsole();
   const [saving, setSaving] = useState(false);
   const [searching, setSearching] = useState(false);
+  const [configuring, setConfiguring] = useState(false);
   const tab = useActiveTab();
 
   useEffect(() => {
@@ -46,6 +49,7 @@ export function App() {
       // Veritabanı açılamadıysa istek yine de gönderilebilsin.
       const { tabs, add } = useTabs.getState();
       if (tabs.length === 0) add();
+      void useAi.getState().load();
     });
     return stop;
   }, []);
@@ -86,6 +90,15 @@ export function App() {
           </button>
           <LanguageSwitcher value={language} onChange={(next) => void changeLanguage(next)} />
           <ThemeSwitcher value={theme} onChange={changeTheme} />
+          <button
+            type="button"
+            title={t("Uygulama ayarları")}
+            aria-label={t("Uygulama ayarları")}
+            className="button px-2"
+            onClick={() => setConfiguring(true)}
+          >
+            <Settings aria-hidden className="size-4" />
+          </button>
         </div>
       </header>
       {notice.message !== null && (
@@ -116,6 +129,7 @@ export function App() {
       {consoleOpen && <ConsolePanel />}
       {saving && tab && <SaveDialog tab={tab} onClose={() => setSaving(false)} />}
       {searching && <SearchDialog onClose={() => setSearching(false)} />}
+      {configuring && <SettingsDialog onClose={() => setConfiguring(false)} />}
       <DialogHost />
     </div>
   );

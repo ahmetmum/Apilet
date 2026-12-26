@@ -3,4 +3,4 @@
 /**
  * Arayüzün hataları ayırt etmek için kullandığı sabit kodlar.
  */
-export type ErrorCode = "storage" | "invalid_request" | "import" | "variables" | "cancelled" | "timeout" | "network" | "tls" | "redirect" | "auth" | "ntlm_rejected" | "internal";
+export type ErrorCode = "storage" | "invalid_request" | "import" | "variables" | "cancelled" | "timeout" | "network" | "tls" | "redirect" | "auth" | "ntlm_rejected" | "ai" | "internal";

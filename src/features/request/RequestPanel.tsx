@@ -1,6 +1,10 @@
+import { Sparkles } from "lucide-react";
+import { useState } from "react";
 import { t } from "../../shared/i18n";
 import type { Field, ParameterPlace, RequestDocs } from "../../shared/ipc";
 import { Tabs } from "../../shared/ui/Tabs";
+import { AiDialog } from "../ai/AiDialog";
+import { useAiReady } from "../ai/store";
 import { AuthEditor } from "./AuthEditor";
 import { BodyEditor } from "./BodyEditor";
 import { DocsView } from "./DocsView";
@@ -21,6 +25,8 @@ export function RequestPanel({ tab, onSave }: { tab: Tab; onSave: () => void }) 
   const { spec } = tab;
   const docs = tab.saved?.docs ?? null;
   const { update } = useTabs.getState();
+  const aiReady = useAiReady();
+  const [filling, setFilling] = useState(false);
   return (
     <section aria-label={t("İstek")} className="flex min-h-0 flex-col border-b border-line">
       <UrlBar tab={tab} onSave={onSave} />
@@ -31,6 +37,19 @@ export function RequestPanel({ tab, onSave }: { tab: Tab; onSave: () => void }) 
       )}
       <Tabs
         label={t("İstek bölümleri")}
+        trailing={
+          aiReady && (
+            <button
+              type="button"
+              title={t("Örnek veri üret")}
+              aria-label={t("Örnek veri üret")}
+              className="rounded p-1.5 text-muted outline-accent hover:bg-selected hover:text-ink focus-visible:outline-2"
+              onClick={() => setFilling(true)}
+            >
+              <Sparkles aria-hidden className="size-4" />
+            </button>
+          )
+        }
         items={[
           {
             value: "params",
@@ -85,6 +104,7 @@ export function RequestPanel({ tab, onSave }: { tab: Tab; onSave: () => void }) 
           { value: "docs", label: t("Belge"), content: <DocsView key={tab.id} docs={docs} /> },
         ]}
       />
+      {filling && <AiDialog tab={tab} task={{ type: "fill" }} onClose={() => setFilling(false)} />}
     </section>
   );
 }
