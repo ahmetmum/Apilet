@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { t } from "../../shared/i18n";
 import { errorMessage, formattedJson, readBody, type ResponseSummary } from "../../shared/ipc";
 import { CodeEditor } from "../../shared/ui/CodeEditor";
+import { Skeleton } from "../../shared/ui/Skeleton";
 import { formatBytes } from "../../shared/format";
 
 interface BodyViewProps {
@@ -45,9 +46,10 @@ export function BodyView({ id, response }: BodyViewProps) {
 function JsonBody({ id }: { id: string }) {
   const { value, error } = useLoaded(() => formattedJson(id), id);
   if (error !== null) return <p role="alert">{error}</p>;
+  if (value === null) return <Skeleton />;
   return (
     <div className="min-h-0 flex-1">
-      <CodeEditor label={t("Yanıt gövdesi")} language="json" value={value ?? ""} />
+      <CodeEditor label={t("Yanıt gövdesi")} language="json" value={value} />
     </div>
   );
 }
@@ -59,7 +61,8 @@ function RawBody({ id, size }: { id: string; size: number }) {
   const offset = offsets.at(-1) ?? 0;
   const { value, error } = useLoaded(() => readBody(id, offset), `${id}:${offset}`);
   if (error !== null) return <p role="alert">{error}</p>;
-  const next = value?.next_offset ?? null;
+  if (value === null) return <Skeleton />;
+  const next = value.next_offset;
   return (
     <>
       {(offsets.length > 1 || next !== null) && (
@@ -86,7 +89,7 @@ function RawBody({ id, size }: { id: string; size: number }) {
         </div>
       )}
       <div className="min-h-0 flex-1">
-        <CodeEditor label={t("Yanıt gövdesi")} language="text" value={value?.text ?? ""} />
+        <CodeEditor label={t("Yanıt gövdesi")} language="text" value={value.text} />
       </div>
     </>
   );

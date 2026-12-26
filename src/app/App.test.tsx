@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { useConsole } from "../features/console/store";
 import { useEnvironments } from "../features/environments/store";
+import { useHistory } from "../features/history/store";
 import { flushTabs } from "../features/request/persistence";
 import { emptySpec, useTabs } from "../features/request/store";
 import { emptyTree, useLibrary } from "../features/workspaces/store";
@@ -50,6 +51,7 @@ beforeEach(() => {
   useTabs.setState({ workspaceId: null, tabs: [], activeId: null });
   useLibrary.setState({ workspaces: [], current: null, tree: emptyTree });
   useEnvironments.setState({ environments: [], activeId: null, previews: new Map() });
+  useHistory.setState({ workspaceId: null, items: [] });
   useConsole.setState({ open: false, entries: [] });
   useNotice.setState({ message: null });
 });
@@ -61,6 +63,18 @@ test("boş uygulamada bölgeleri ve bir boş sekme gösterir", async () => {
   expect(screen.getByRole("navigation", { name: "Kenar çubuğu" })).toBeVisible();
   expect(screen.getByRole("region", { name: "Yanıt" })).toBeVisible();
   expect(screen.getByRole("combobox", { name: "Workspace" })).toHaveDisplayValue("İş");
+});
+
+test("genel akış yalnızca koleksiyonu ve geçmişi olmayan workspace'te görünür", async () => {
+  const { unmount } = render(<App />);
+  expect(within(await screen.findByRole("list", { name: "Genel akış" })).getAllByRole("listitem")).toHaveLength(4);
+  unmount();
+
+  handlers.open_workspace = () => ({ workspace, environment_id: null, tree, tabs: [] });
+  render(<App />);
+  expect(await screen.findByText("Yanıt yok")).toBeVisible();
+  await waitFor(() => expect(useHistory.getState().workspaceId).toBe("w"));
+  expect(screen.queryByRole("list", { name: "Genel akış" })).toBeNull();
 });
 
 test("temayı uygular ve kaydeder", async () => {

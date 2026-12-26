@@ -350,6 +350,21 @@ uygulama penceresinde denenmedi, Faz 5 bellek ve açılış ölçümü yapılmad
 - Ölçü `settings` tablosunda `window` anahtarında durur; şema değişmedi.
 - Saklama mantığı test edildi; gerçek uygulama penceresinde denenmedi.
 
+### İlk açılış
+
+- [x] Yanıt alanında genel akışı gösteren dört adımlı çizim (2026-12-26, istek üzerine eklendi)
+
+- Yalnızca koleksiyonu ve geçmişi olmayan workspace'te görünür; ilk istek veya koleksiyonla kalkar.
+- Çizim koddadır ve tema renklerini kullanır; dış dosya yüklenmez.
+- Örnek veriyle tarayıcıda gözden geçirildi; gerçek uygulama penceresinde denenmedi.
+
+### Yükleme görünümü
+
+- [x] Yanıt beklenirken ve gövde yüklenirken skeleton (2026-12-26, istek üzerine eklendi)
+
+- 0,25 saniyeden kısa beklemede görünmez; hareketi azalt ayarı açıksa sabit durur.
+- Yerel veritabanından gelen listelerde kullanılmaz.
+
 ### Kurulum paketleri
 
 - [x] Küçük normal paket ve ayrı çevrimdışı paket (2026-12-26, istek üzerine eklendi)

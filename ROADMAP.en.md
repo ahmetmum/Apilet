@@ -359,6 +359,21 @@ in the real application window, and the Phase 5 memory and startup measurements 
 - The size is kept under the `window` key in the `settings` table; the schema did not change.
 - The storage logic is tested; it has not been tried in the real application window.
 
+### First launch
+
+- [x] A four-step drawing of the general flow in the response area (added on request, 2026-12-26)
+
+- Shown only in a workspace with no collections and no history; it goes away with the first request or collection.
+- The drawing is in the code and uses the theme colours; no external file is loaded.
+- Reviewed in a browser with sample data; it was not tried in the real application window.
+
+### Loading view
+
+- [x] A skeleton while waiting for the response and while the body loads (added on request, 2026-12-26)
+
+- It does not appear for waits under 0.25 seconds, and stays still if reduced motion is turned on.
+- It is not used for lists read from the local database.
+
 ### Installation packages
 
 - [x] A small standard package and a separate offline package (added on request, 2026-12-26)

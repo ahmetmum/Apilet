@@ -3,18 +3,38 @@ import { formatBytes, formatDuration, statusColor } from "../../shared/format";
 import { t } from "../../shared/i18n";
 import type { RedirectHop, ResponseHeader, ResponseSummary } from "../../shared/ipc";
 import { EmptyState } from "../../shared/ui/EmptyState";
+import { Skeleton } from "../../shared/ui/Skeleton";
 import { Tabs } from "../../shared/ui/Tabs";
+import { useHistory } from "../history/store";
 import type { Tab } from "../request/store";
+import { useLibrary } from "../workspaces/store";
 import { BodyView } from "./BodyView";
+import { FlowGuide } from "./FlowGuide";
+
+/** Geçmiş okunmadan `false` döner; dolu workspace açılırken akış bir an görünmesin. */
+function useUnusedWorkspace() {
+  const { current, tree } = useLibrary();
+  const history = useHistory();
+  return (
+    current !== null &&
+    history.workspaceId === current.id &&
+    history.items.length === 0 &&
+    tree.collections.length === 0
+  );
+}
 
 export function ResponsePanel({ tab: { sendingId, result, error } }: { tab: Tab }) {
+  const unused = useUnusedWorkspace();
   return (
     <section aria-label={t("Yanıt")} className="flex min-h-0 flex-col bg-panel">
       {sendingId !== null ? (
-        <p role="status" className="m-auto flex items-center gap-2 text-muted">
-          <LoaderCircle aria-hidden className="size-4 animate-spin" />
-          {t("Yanıt bekleniyor…")}
-        </p>
+        <div className="flex min-h-0 flex-1 flex-col gap-4 p-3">
+          <p role="status" className="flex items-center gap-2 text-muted">
+            <LoaderCircle aria-hidden className="size-4 animate-spin" />
+            {t("Yanıt bekleniyor…")}
+          </p>
+          <Skeleton />
+        </div>
       ) : error !== null ? (
         <p
           role="alert"
@@ -27,6 +47,8 @@ export function ResponsePanel({ tab: { sendingId, result, error } }: { tab: Tab 
       ) : result !== null ? (
         // Yeni yanıtta sekme ve sayfa konumu baştan başlar.
         <Result key={result.id} id={result.id} response={result.response} />
+      ) : unused ? (
+        <FlowGuide />
       ) : (
         <EmptyState icon={Inbox} title={t("Yanıt yok")} description={t("Gönderilen isteğin yanıtı burada görünecek.")} />
       )}

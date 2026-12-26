@@ -271,5 +271,18 @@ export const en = {
   "Sonraki parça": "Next part",
   "Yanıt geçmişe tam yazılamadı: {error}":
     "The response could not be fully written to history: {error}",
+  "Genel akış": "How it works",
+  "İsteği hazırlayın": "Prepare the request",
+  "Adresi yazın, cURL yapıştırın veya workspace menüsünden Swagger ya da Postman dosyası aktarın.":
+    "Type the address, paste a cURL command, or import a Swagger or Postman file from the workspace menu.",
+  "Değişkenleri tanımlayın": "Define variables",
+  "Sunucu adresi ve token gibi değerleri ortama göre değiştirin. Bu adım isteğe bağlıdır.":
+    "Switch values such as the server address and token per environment. This step is optional.",
+  Gönderin: "Send",
+  "Yanıtın gövdesi, header'ları ve süresi bu alanda görünür.":
+    "The response body, headers and timing appear in this area.",
+  Kaydedin: "Save",
+  "Ctrl+S isteği koleksiyona ekler; sonra soldan açarsınız.":
+    "Ctrl+S adds the request to a collection; open it later from the left.",
   "{seconds} sn": "{seconds} s",
 } as const;

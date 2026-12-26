@@ -83,6 +83,26 @@ test("isteği düzenlenen alanlarla gönderir ve yanıtı gösterir", async () =
   expect(screen.getByRole("row", { name: "x-deneme 1" })).toBeVisible();
 });
 
+test("yanıt beklenirken ve gövde yüklenirken skeleton görünür", async () => {
+  let respond: (value: unknown) => void = () => {};
+  let format: (value: string) => void = () => {};
+  handle({
+    send_request: () => new Promise((resolve) => (respond = resolve)),
+    formatted_json: () => new Promise((resolve) => (format = resolve)),
+  });
+  const user = setup();
+  await user.type(screen.getByRole("textbox", { name: "URL" }), "http://a");
+  await user.click(screen.getByRole("button", { name: "Gönder" }));
+  expect(await screen.findByRole("status")).toHaveTextContent("Yanıt bekleniyor…");
+  expect(screen.getByTestId("skeleton")).toBeInTheDocument();
+
+  respond(sent(response));
+  expect(await screen.findByText("200 OK")).toBeVisible();
+  expect(screen.getByTestId("skeleton")).toBeInTheDocument();
+  format('{ "a": 1 }');
+  await waitFor(() => expect(screen.queryByTestId("skeleton")).toBeNull());
+});
+
 test("süren istek iptal edilir", async () => {
   let reject: (reason: unknown) => void = () => {};
   handle({
