@@ -35,7 +35,7 @@ Bağımlılık yönü: `src-tauri` -> `client-http`, `client-auth`, `client-stor
 | Yönlendirme | Reqwest'inki kapalı; zinciri biz izleriz |
 | TLS | Windows sertifika deposu, isteğe bağlı ek CA dosyası; doğrulama istek başına kapatılabilir |
 | Sırlar | AES-256-GCM; ana anahtar işletim sisteminin kasasında |
-| WebView2 | `webviewInstallMode: offlineInstaller` |
+| WebView2 | İki paket: normal (`embedBootstrapper`, eksikse Microsoft'tan iner) ve çevrimdışı (`offlineInstaller`) |
 | Dil | Türkçe ve İngilizce, yeni bağımlılık olmadan. Kaynak metin Türkçedir: React'te `t("…")` ve `shared/i18n/en.ts`, Rust'ta `tr!("…", "…")` |
 | HTML önizleme | Script'i kapalı, sandbox'lı iframe |
 
@@ -290,6 +290,7 @@ penceresinde henüz denenmedi.
 - [x] Postman Collection v2.1
 - [x] `Ctrl+K` ile arama
 - [x] Tek koleksiyonu sırsız dosyaya aktarma ve geri alma (2026-12-25, istek üzerine eklendi)
+- [x] İsteği C#, Java, Python ve Node.js koduna dönüştürme (2026-12-26, istek üzerine eklendi)
 
 **Kabul:**
 - Gerçek bir iç servisin `swagger.json` dosyasından çalışan koleksiyon oluşuyor.
@@ -311,6 +312,11 @@ uygulama penceresinde denenmedi, Faz 5 bellek ve açılış ölçümü yapılmad
 - Token ve parolalar boş gizli değişken olarak eklenir.
 - cURL komutu URL kutusuna yapıştırılır (Bash ve cmd yazımı). Kopyalanan komut Bash
   içindir; sırlar, açıkça istenmedikçe maskelidir.
+- Kod üretimi `client-core/src/codegen` içindedir; her dilde üç yöntem vardır. Değişkenler çözülür,
+  sırlar açıkça istenmedikçe maskelidir. Yöntemin desteklemediği ayar (ör. Java'da ek CA dosyası)
+  kodun başına yorum olarak yazılır.
+- Üretilen kodlar 14 örnek istekle gerçekten çalıştırıldı (.NET 11, Java 23, Python 3.15,
+  Node.js 26) ve yerel sunucuya ulaşan istekler karşılaştırıldı. Kerberos kodu denenmedi.
 - `Ctrl+K` açık workspace'te ad, yöntem, adres ve klasör yolunda arar.
 
 ### Arayüz dili
@@ -324,6 +330,17 @@ uygulama penceresinde denenmedi, Faz 5 bellek ve açılış ölçümü yapılmad
 - Sözlükte karşılığı olmayan metin derleme hatası verir.
 - İki dil, arayüzün örnek veriyle çalışan halinde tarayıcıda gözden geçirildi; gerçek uygulama
   penceresinde denenmedi.
+
+### Kurulum paketleri
+
+- [x] Küçük normal paket ve ayrı çevrimdışı paket (2026-12-26, istek üzerine eklendi)
+
+- Normal paket yaklaşık 6 MB'tır. WebView2 yoksa pakete gömülü Microsoft kurucusu onu indirir.
+  Bu bağlantıyı uygulama değil, kullanıcının çalıştırdığı kurulum programı yapar.
+- WebView2 kurulamazsa kurulum durur ve Microsoft'un indirme sayfasını açmayı önerir; sayfa
+  yalnızca kullanıcı onaylarsa açılır (`src-tauri/windows/hooks.nsh`).
+- Çevrimdışı paket `src-tauri/tauri.offline.conf.json` ile üretilir ve hiçbir şey indirmez.
+- Yönlendirme mesajı deneme kurucusuyla sınandı; WebView2'siz bir bilgisayarda kurulum denenmedi.
 
 ### Sonrası
 

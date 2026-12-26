@@ -30,15 +30,23 @@
 | Organization | Workspaces, collections, folders, tabs, history, search with `Ctrl+K` |
 | Variables | `{{variable}}`, color-coded environments, global and workspace layers, secret variables |
 | Import | Apilet collection, OpenAPI 3.x, Swagger 2.0 (JSON), Postman Collection v2.1, cURL |
-| Export | A single collection, a cURL command, or a JSON backup of all data; secrets are not written |
+| Export | A single collection or a JSON backup of all data; secrets are not written |
+| Code generation | cURL, C# (HttpClient, RestSharp, Flurl), Java (HttpClient, OkHttp, Apache HttpClient 5), Python (requests, httpx, aiohttp), Node.js (fetch, axios, got); secrets are masked unless you ask for them |
 | Language | English and Turkish interface; the first launch follows the system language |
 | Inspection | A console that shows the headers and timings of every step and masks secrets |
 
 ## Download
 
-[Apilet 0.6.1 installer](https://github.com/ahmetmum/Apilet/releases/download/v0.6.1/Apilet_0.6.1_x64-setup.exe) (64-bit Windows, about 290 MB)
+Apilet 0.7.0, 64-bit Windows:
 
-The package is not signed, so Windows SmartScreen may show a warning. The SHA-256 hash and release notes are on the [Releases](https://github.com/ahmetmum/Apilet/releases/tag/v0.6.1) page.
+| Package | Size | When to use it |
+|---|---|---|
+| [Standard installer](https://github.com/ahmetmum/Apilet/releases/download/v0.7.0/Apilet_0.7.0_x64-setup.exe) | about 6 MB | With internet access. WebView2 is downloaded from Microsoft and installed only if the computer does not have it |
+| [Offline installer](https://github.com/ahmetmum/Apilet/releases/download/v0.7.0/Apilet_0.7.0_x64-offline-setup.exe) | about 290 MB | Without internet access. WebView2 is included in the package |
+
+Windows 11 and most up-to-date Windows 10 computers already have WebView2; the standard installer then downloads nothing. If WebView2 cannot be installed, setup stops and offers to open Microsoft's download page.
+
+The package is not signed, so Windows SmartScreen may show a warning. The SHA-256 hash and release notes are on the [Releases](https://github.com/ahmetmum/Apilet/releases/tag/v0.7.0) page.
 
 ## Building from source
 
@@ -52,10 +60,11 @@ npx tauri dev
 Installer:
 
 ```
-npx tauri build
+npx tauri build                                                  # standard, about 6 MB
+npx tauri build --config src-tauri/tauri.offline.conf.json       # offline, about 290 MB
 ```
 
-The package is created under `target/release/bundle/nsis/`. It is about 290 MB because it includes the offline WebView2 installer. Building requires internet access; the installed app works without it.
+The package is created under `target/release/bundle/nsis/`. Both commands use the same file name, so move the first package if you build both. Building requires internet access; the installed app works without it.
 
 ## Checks
 

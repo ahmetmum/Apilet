@@ -5,7 +5,7 @@ import { parseCurl } from "../../shared/ipc";
 import { attempt, notify } from "../../shared/notice";
 import { Menu } from "../../shared/ui/Menu";
 import { TemplateInput } from "../environments/TemplateInput";
-import { CurlDialog } from "./CurlDialog";
+import { CodeDialog } from "./CodeDialog";
 import { type Tab, useTabs } from "./store";
 
 const METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"];
@@ -74,13 +74,13 @@ export function UrlBar({ tab: { spec, sendingId }, onSave }: { tab: Tab; onSave:
         label={t("İstek işlemleri")}
         items={[
           {
-            label: t("cURL olarak kopyala…"),
+            label: t("cURL veya koda dönüştür…"),
             disabled: spec.url.trim() === "",
             onSelect: () => setCopying(true),
           },
         ]}
       />
-      {copying && <CurlDialog spec={spec} onClose={() => setCopying(false)} />}
+      {copying && <CodeDialog spec={spec} onClose={() => setCopying(false)} />}
     </div>
   );
 }

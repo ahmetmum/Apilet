@@ -22,7 +22,7 @@
     "allow-import-url",
     "allow-export-collection",
     "allow-parse-curl",
-    "allow-format-curl",
+    "allow-format-code",
     "allow-open-workspace",
     "allow-export-backup",
     "allow-import-backup",

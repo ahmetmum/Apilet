@@ -3,6 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import type { AppError } from "./generated/AppError";
 import type { BodyChunk } from "./generated/BodyChunk";
 import type { ConsoleEntry } from "./generated/ConsoleEntry";
+import type { CodeTarget } from "./generated/CodeTarget";
 import type { CurlImport } from "./generated/CurlImport";
 import type { Environment } from "./generated/Environment";
 import type { HistoryDetail } from "./generated/HistoryDetail";
@@ -44,6 +45,7 @@ export type {
   AppError,
   BodyChunk,
   ConsoleEntry,
+  CodeTarget,
   CurlImport,
   HistoryDetail,
   HistoryItem,
@@ -113,8 +115,12 @@ export interface ImportSource {
 export const importUrl = (id: string, workspaceId: string, source: ImportSource) =>
   invoke<ImportSummary>("import_url", { id, workspaceId, ...source });
 export const parseCurl = (command: string) => invoke<CurlImport>("parse_curl", { command });
-export const formatCurl = (spec: RequestSpec, workspaceId: string | null, includeSecrets: boolean) =>
-  invoke<string>("format_curl", { spec, workspaceId, includeSecrets });
+export const formatCode = (
+  spec: RequestSpec,
+  target: CodeTarget,
+  workspaceId: string | null,
+  includeSecrets: boolean,
+) => invoke<string>("format_code", { spec, target, workspaceId, includeSecrets });
 
 export const getTree = (workspaceId: string) => invoke<Tree>("get_tree", { workspaceId });
 export const createCollection = (workspaceId: string, name: string) =>

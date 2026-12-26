@@ -1,5 +1,6 @@
 //! Modeller, değişken çözümleme ve ortak hata tipleri.
 
+pub mod codegen;
 pub mod console;
 pub mod environment;
 pub mod error;

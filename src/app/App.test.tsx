@@ -374,9 +374,9 @@ test("adresten içe aktarır, aktarılamayanları gösterir", async () => {
   expect(useLibrary.getState().tree).toEqual(tree);
 });
 
-test("yapıştırılan cURL isteğe çevrilir, istek cURL olarak kopyalanır", async () => {
+test("yapıştırılan cURL isteğe çevrilir, istek seçilen dilde koda dönüştürülür", async () => {
   handlers.parse_curl = () => ({ spec: spec("http://curl"), notes: ["Yalnızca ilk adres alındı"] });
-  handlers.format_curl = ({ includeSecrets }) => (includeSecrets ? "curl acik" : "curl maskeli");
+  handlers.format_code = ({ target, includeSecrets }) => `${target} ${includeSecrets ? "acik" : "maskeli"}`;
   const user = userEvent.setup();
   render(<App />);
   const url = await screen.findByRole("textbox", { name: "URL" });
@@ -388,13 +388,23 @@ test("yapıştırılan cURL isteğe çevrilir, istek cURL olarak kopyalanır", a
   expect(screen.getByRole("alert")).toHaveTextContent("Yalnızca ilk adres");
 
   await user.click(screen.getByRole("button", { name: "İstek işlemleri" }));
-  await user.click(await screen.findByRole("menuitem", { name: "cURL olarak kopyala…" }));
-  const command = await screen.findByRole("textbox", { name: "cURL komutu" });
+  await user.click(await screen.findByRole("menuitem", { name: "cURL veya koda dönüştür…" }));
+  const command = await screen.findByRole("textbox", { name: "Üretilen kod" });
   await waitFor(() => expect(command).toHaveValue("curl maskeli"));
   await user.click(screen.getByRole("checkbox", { name: /açık yaz/ }));
   await waitFor(() => expect(command).toHaveValue("curl acik"));
+  await user.selectOptions(screen.getByRole("combobox", { name: "Kod dili" }), "Python");
+  await waitFor(() => expect(command).toHaveValue("python_requests acik"));
+  const method = screen.getByRole("combobox", { name: "Kod yöntemi" });
+  expect(within(method).getAllByRole("option").map((option) => option.textContent)).toEqual([
+    "requests",
+    "httpx",
+    "aiohttp",
+  ]);
+  await user.selectOptions(method, "httpx");
+  await waitFor(() => expect(command).toHaveValue("python_httpx acik"));
   await user.click(screen.getByRole("button", { name: "Kopyala" }));
-  await waitFor(async () => expect(await navigator.clipboard.readText()).toBe("curl acik"));
+  await waitFor(async () => expect(await navigator.clipboard.readText()).toBe("python_httpx acik"));
 });
 
 test("koleksiyon menüden dışa aktarılır, klasörde seçenek yoktur", async () => {

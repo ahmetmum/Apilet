@@ -10,7 +10,6 @@ use super::{ImportError, Notes, has_header};
 use crate::request::{
     ApiKeyPlacement, Auth, Body, Field, MultipartPart, PartValue, Proxy, RequestSpec,
 };
-use crate::secrets::{MASK, Redactor, mask_spec};
 
 #[derive(Clone, Serialize, TS)]
 #[ts(export)]
@@ -682,15 +681,8 @@ pub fn format(spec: &RequestSpec) -> String {
     format!("curl {}", lines.join(" \\\n  "))
 }
 
-/// [`format`] gibi, ama sırlar maskeli. Maskeleme kabuk kaçışından önce yapılır.
-pub fn format_masked(mut spec: RequestSpec, redactor: &Redactor) -> String {
-    mask_spec(&mut spec, redactor);
-    let encoded: String = url::form_urlencoded::byte_serialize(MASK.as_bytes()).collect();
-    format(&spec).replace(&encoded, MASK)
-}
-
 /// Parametreler ve URL'ye eklenen API key dahil adres.
-fn full_url(spec: &RequestSpec) -> String {
+pub(crate) fn full_url(spec: &RequestSpec) -> String {
     let text = spec.url.trim();
     let text = if text.contains("://") {
         text.to_owned()
@@ -734,6 +726,8 @@ fn quote(word: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::codegen::{CodeTarget, format_masked};
+    use crate::secrets::{MASK, Redactor};
 
     fn json(spec: &RequestSpec) -> String {
         serde_json::to_string(spec).unwrap()
@@ -845,7 +839,7 @@ mod tests {
         spec.body = Body::Json {
             text: format!("{{\"a\":\"{secret}\"}}"),
         };
-        let command = format_masked(spec, &Redactor::new([secret.to_owned()]));
+        let command = format_masked(spec, CodeTarget::Curl, &Redactor::new([secret.to_owned()]));
         assert!(
             !command.contains("acik") && !command.contains("zli"),
             "{command}"

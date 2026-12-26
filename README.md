@@ -30,15 +30,23 @@
 | Düzen | Workspace, koleksiyon, klasör, sekme, geçmiş, `Ctrl+K` ile arama |
 | Değişkenler | `{{degisken}}`, renkli ortamlar, global ve workspace katmanları, gizli değişken |
 | İçe aktarma | Apilet koleksiyonu, OpenAPI 3.x, Swagger 2.0 (JSON), Postman Collection v2.1, cURL |
-| Dışa aktarma | Tek koleksiyon, cURL komutu, bütün veriler için JSON yedek; sırlar yazılmaz |
+| Dışa aktarma | Tek koleksiyon, bütün veriler için JSON yedek; sırlar yazılmaz |
+| Kod üretme | cURL, C# (HttpClient, RestSharp, Flurl), Java (HttpClient, OkHttp, Apache HttpClient 5), Python (requests, httpx, aiohttp), Node.js (fetch, axios, got); sırlar istenmedikçe maskeli |
 | Dil | Türkçe ve İngilizce arayüz; ilk açılışta sistem dili kullanılır |
 | İnceleme | Her adımın header'larını ve sürelerini gösteren, sırları maskeleyen konsol |
 
 ## İndirme
 
-[Apilet 0.6.1 kurulum dosyası](https://github.com/ahmetmum/Apilet/releases/download/v0.6.1/Apilet_0.6.1_x64-setup.exe) (Windows 64 bit, yaklaşık 290 MB)
+Apilet 0.7.0, Windows 64 bit:
 
-Paket imzalı değildir; Windows SmartScreen uyarı gösterebilir. SHA-256 değeri ve sürüm notları [Releases](https://github.com/ahmetmum/Apilet/releases/tag/v0.6.1) sayfasındadır.
+| Paket | Boyut | Ne zaman |
+|---|---|---|
+| [Normal kurulum](https://github.com/ahmetmum/Apilet/releases/download/v0.7.0/Apilet_0.7.0_x64-setup.exe) | yaklaşık 6 MB | İnternet varsa. WebView2 yalnızca bilgisayarda yoksa Microsoft'tan indirilip kurulur |
+| [Çevrimdışı kurulum](https://github.com/ahmetmum/Apilet/releases/download/v0.7.0/Apilet_0.7.0_x64-offline-setup.exe) | yaklaşık 290 MB | İnternet yoksa. WebView2 paketin içindedir |
+
+Windows 11'de ve güncel Windows 10'ların çoğunda WebView2 hazır gelir; o zaman normal kurulum da hiçbir şey indirmez. WebView2 kurulamazsa kurulum durur ve isterseniz Microsoft'un indirme sayfasını açar.
+
+Paket imzalı değildir; Windows SmartScreen uyarı gösterebilir. SHA-256 değeri ve sürüm notları [Releases](https://github.com/ahmetmum/Apilet/releases/tag/v0.7.0) sayfasındadır.
 
 ## Kaynaktan derleme
 
@@ -52,10 +60,11 @@ npx tauri dev
 Kurulum paketi:
 
 ```
-npx tauri build
+npx tauri build                                                  # normal, yaklaşık 6 MB
+npx tauri build --config src-tauri/tauri.offline.conf.json       # çevrimdışı, yaklaşık 290 MB
 ```
 
-Paket `target/release/bundle/nsis/` altında oluşur. Çevrimdışı WebView2 kurucusunu içerdiği için yaklaşık 290 MB'tır. Derleme sırasında internet gerekir; kurulan uygulama internetsiz çalışır.
+Paket `target/release/bundle/nsis/` altında oluşur. İki komut da aynı dosya adını kullanır; ikisini de üretecekseniz ilkini taşıyın. Derleme sırasında internet gerekir; kurulan uygulama internetsiz çalışır.
 
 ## Kontroller
 

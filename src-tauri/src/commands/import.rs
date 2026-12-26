@@ -2,6 +2,7 @@ use client_core::language::text;
 use client_core::tr;
 use std::sync::Arc;
 
+use client_core::codegen::{self, CodeTarget};
 use client_core::import::curl::{self, CurlImport};
 use client_core::import::{ImportSummary, Imported, parse};
 use client_core::request::{Auth, RequestSpec};
@@ -131,11 +132,12 @@ pub fn parse_curl(command: String) -> Result<CurlImport, AppError> {
     Ok(curl::parse(&command)?)
 }
 
-/// İsteği değişkenleri çözülmüş cURL komutuna çevirir; istenmedikçe sırlar maskelidir.
+/// İsteği değişkenleri çözülmüş koda çevirir; istenmedikçe sırlar maskelidir.
 #[tauri::command]
-pub async fn format_curl(
+pub async fn format_code(
     state: State<'_, AppState>,
     spec: RequestSpec,
+    target: CodeTarget,
     workspace_id: Option<String>,
     include_secrets: bool,
 ) -> Result<String, AppError> {
@@ -145,8 +147,8 @@ pub async fn format_curl(
     };
     let resolved = resolve_spec(spec, &variables)?;
     Ok(if include_secrets {
-        curl::format(&resolved)
+        codegen::format(&resolved, target)
     } else {
-        curl::format_masked(resolved, &variables.redactor())
+        codegen::format_masked(resolved, target, &variables.redactor())
     })
 }

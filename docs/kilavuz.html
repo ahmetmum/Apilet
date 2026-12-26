@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Apilet 0.6.1 Teknik Kılavuz</title>
+<title>Apilet 0.7.0 Teknik Kılavuz</title>
 <style>
 :root{color-scheme:light dark;--page:light-dark(#fff,#14181f);--panel:light-dark(#f3f6fa,#1b212b);--line:light-dark(#d5dce6,#333d4b);--ink:light-dark(#18202b,#e3e8ef);--muted:light-dark(#546172,#9ba8b8);--brand:light-dark(#003087,#8fb4ff);--warn:light-dark(#8a4b00,#f0b75a);--warnbg:light-dark(#fff5e5,#33270f)}
 *{box-sizing:border-box}
@@ -80,7 +80,7 @@ svg.seq text.s{paint-order:stroke;stroke:var(--page);stroke-width:5;stroke-linej
 <main>
 <header>
 <h1>Apilet Teknik Kılavuz</h1>
-<p>Mimari, topoloji, kurulum ve kullanım. Sürüm 0.6.1, 25 Aralık 2026.</p>
+<p>Mimari, topoloji, kurulum ve kullanım. Sürüm 0.7.0, 25 Aralık 2026.</p>
 </header>
 
 <h2 id="genel" style="margin-top:0">Genel bakış</h2>
@@ -200,14 +200,18 @@ svg.seq text.s{paint-order:stroke;stroke:var(--page);stroke-width:5;stroke-linej
 
 <h2 id="kurulum">Hazır paketle kurulum</h2>
 <ol>
-<li><a href="https://github.com/ahmetmum/Apilet/releases/download/v0.6.1/Apilet_0.6.1_x64-setup.exe"><code>Apilet_0.6.1_x64-setup.exe</code></a> dosyasını indirip bilgisayara kopyalayın (yaklaşık 290 MB). Boyutun çoğu, internetsiz kurulum için eklenen WebView2 kurucusudur.</li>
-<li>İsterseniz dosyanın bozulmadığını denetleyin; sonuç <code>True</code> olmalıdır:
-<pre><code>(Get-FileHash .\Apilet_0.6.1_x64-setup.exe).Hash -eq
-  '1a24a0c8dac1d417e13d9cb84647b0029d94a7b82593614d6725e447a46d040a'</code></pre></li>
-<li>Dosyayı çalıştırın. Kurulum yalnızca geçerli kullanıcı içindir.</li>
+<li>Paketi seçip indirin:
+<div class="table"><table>
+<thead><tr><th>Paket</th><th>Boyut</th><th>Ne zaman</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/ahmetmum/Apilet/releases/download/v0.7.0/Apilet_0.7.0_x64-setup.exe">Normal kurulum</a></td><td>yaklaşık 6 MB</td><td>İnternet varsa. WebView2 yalnızca bilgisayarda yoksa Microsoft'tan indirilip kurulur</td></tr>
+<tr><td><a href="https://github.com/ahmetmum/Apilet/releases/download/v0.7.0/Apilet_0.7.0_x64-offline-setup.exe">Çevrimdışı kurulum</a></td><td>yaklaşık 290 MB</td><td>İnternet yoksa. WebView2 paketin içindedir</td></tr>
+</tbody></table></div></li>
+<li>İsterseniz dosyanın bozulmadığını denetleyin. Çıkan değer, <a href="https://github.com/ahmetmum/Apilet/releases/tag/v0.7.0">sürüm sayfasındaki</a> SHA-256 ile aynı olmalıdır:
+<pre><code>(Get-FileHash .\Apilet_0.7.0_x64-setup.exe).Hash.ToLower()</code></pre></li>
+<li>Dosyayı çalıştırın. Kurulum yalnızca geçerli kullanıcı içindir. WebView2 kurulamazsa kurulum durur ve isterseniz Microsoft'un indirme sayfasını açar.</li>
 <li>Başlat menüsünden Apilet'i açın.</li>
 </ol>
-<div class="note"><strong>SmartScreen uyarısı:</strong> 0.6.1 paketi imzalı değildir. Windows "bilinmeyen yayımcı" uyarısı gösterebilir. Devam etmeden önce yukarıdaki özet değerini denetleyin. Kurumsal politikalar imzasız dosyayı tamamen engelleyebilir; o durumda BT ekibinize başvurun.</div>
+<div class="note"><strong>SmartScreen uyarısı:</strong> 0.7.0 paketi imzalı değildir. Windows "bilinmeyen yayımcı" uyarısı gösterebilir. Devam etmeden önce özet değerini denetleyin. Kurumsal politikalar imzasız dosyayı tamamen engelleyebilir; o durumda BT ekibinize başvurun.</div>
 
 <h2 id="derleme">Kaynaktan derleme</h2>
 <p>Gerekenler: Windows, Rust (MSVC araç zinciri), Visual Studio C++ Build Tools ve Node.js LTS.</p>
@@ -215,7 +219,8 @@ svg.seq text.s{paint-order:stroke;stroke:var(--page);stroke-width:5;stroke-linej
 cd Apilet
 npm ci
 npx tauri dev      # geliştirme penceresi
-npx tauri build    # kurulum paketi</code></pre>
+npx tauri build    # normal paket
+npx tauri build --config src-tauri/tauri.offline.conf.json    # çevrimdışı paket</code></pre>
 <p>Paket <code>target\release\bundle\nsis\</code> altında oluşur. Değişiklikten sonra çalıştırılacak kontroller:</p>
 <pre><code>cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
@@ -226,7 +231,8 @@ npm test</code></pre>
 <h2 id="ag">Ağ gereksinimleri</h2>
 <div class="table"><table>
 <thead><tr><th>Ne zaman</th><th>Gereken erişim</th></tr></thead><tbody>
-<tr><td>Kurulum</td><td>Yok</td></tr>
+<tr><td>Normal kurulum</td><td>Yalnızca WebView2 yoksa Microsoft'un indirme sunucuları</td></tr>
+<tr><td>Çevrimdışı kurulum</td><td>Yok</td></tr>
 <tr><td>Kullanım</td><td>Yalnızca istek attığınız servisler ve varsa vekil sunucu</td></tr>
 <tr><td>Kerberos</td><td>Etki alanına bağlı Windows oturumu ve etki alanı denetleyicisi</td></tr>
 <tr><td>Derleme</td><td>crates.io, npm ve Tauri'nin NSIS / WebView2 indirmeleri veya bunların iç aynası</td></tr>
@@ -271,8 +277,17 @@ npm test</code></pre>
 <li>Var olan değişkenler değişmez; ad doluysa <code>baseUrl2</code> gibi yeni bir ad verilir.</li>
 <li>Script gibi aktarılamayanlar işlem sonunda listelenir.</li>
 </ul>
-<h3>cURL</h3>
-<p>Bash veya Windows cmd için yazılmış komutu adres kutusuna yapıştırınca istek açılır. Ters yönde, istek menüsündeki <strong>cURL olarak kopyala…</strong> Bash komutu üretir. Sırlar, siz işaretlemedikçe maskelidir.</p>
+<h3>cURL ve kod üretme</h3>
+<p>Bash veya Windows cmd için yazılmış komutu adres kutusuna yapıştırınca istek açılır. Ters yönde, istek menüsündeki <strong>cURL veya koda dönüştür…</strong> cURL komutu veya program kodu üretir; dili ve yöntemi pencerenin üstünden seçersiniz. Değişkenler çözülmüş yazılır. Sırlar, siz işaretlemedikçe maskelidir.</p>
+<div class="table"><table>
+<thead><tr><th>Dil</th><th>Yöntemler</th></tr></thead><tbody>
+<tr><td>cURL</td><td>Bash</td></tr>
+<tr><td>C#</td><td>HttpClient, RestSharp, Flurl</td></tr>
+<tr><td>Java</td><td>HttpClient, OkHttp, Apache HttpClient 5</td></tr>
+<tr><td>Python</td><td>requests, httpx, aiohttp</td></tr>
+<tr><td>Node.js</td><td>fetch, axios, got</td></tr>
+</tbody></table></div>
+<p>Seçilen yöntem bir ayarı desteklemiyorsa kodun başında yorum olarak belirtilir. Kerberos yalnızca cURL, C# ve Python <code>requests</code> kodunda vardır.</p>
 
 <h2 id="yedek">Yedekleme ve paylaşma</h2>
 <div class="table"><table>
@@ -280,7 +295,7 @@ npm test</code></pre>
 <tr><td>Her şeyi yedeklemek</td><td>Workspace menüsü, <strong>Yedek al…</strong></td></tr>
 <tr><td>Yedeği geri yüklemek</td><td>Workspace menüsü, <strong>Yedekten yükle…</strong></td></tr>
 <tr><td>Tek koleksiyonu paylaşmak</td><td>Koleksiyonun menüsü, <strong>Dışa aktar…</strong>. Alan kişi dosyayı <strong>İçe aktar…</strong> ile açar</td></tr>
-<tr><td>Tek isteği paylaşmak</td><td>İstek menüsü, <strong>cURL olarak kopyala…</strong>. Alan kişi komutu adres kutusuna yapıştırır</td></tr>
+<tr><td>Tek isteği paylaşmak</td><td>İstek menüsü, <strong>cURL veya koda dönüştür…</strong>, dil olarak cURL. Alan kişi komutu adres kutusuna yapıştırır</td></tr>
 </tbody></table></div>
 <h3>Yedek</h3>
 <p>Bütün workspace'ler, ortamlar ve değişkenler tek JSON dosyasına yazılır. Geri yükleme var olan kayıtların üzerine yazmaz, yanlarına ekler; aynı yedek iki kez yüklenirse iki kopya oluşur. Geçmiş ve açık sekmeler yedeğe girmez.</p>
@@ -333,7 +348,7 @@ npm test</code></pre>
 <main>
 <header>
 <h1>Apilet Technical Guide</h1>
-<p>Architecture, topology, installation and usage. Version 0.6.1, 25 December 2026.</p>
+<p>Architecture, topology, installation and usage. Version 0.7.0, 25 December 2026.</p>
 </header>
 
 <h2 id="en-genel" style="margin-top:0">Overview</h2>
@@ -450,14 +465,18 @@ npm test</code></pre>
 
 <h2 id="en-kurulum">Using the installer</h2>
 <ol>
-<li>Download <a href="https://github.com/ahmetmum/Apilet/releases/download/v0.6.1/Apilet_0.6.1_x64-setup.exe"><code>Apilet_0.6.1_x64-setup.exe</code></a> and copy it to the computer (about 290 MB). Most of the size is the WebView2 installer, included for offline installation.</li>
-<li>Optionally check that the file is intact; the result must be <code>True</code>:
-<pre><code>(Get-FileHash .\Apilet_0.6.1_x64-setup.exe).Hash -eq
-  '1a24a0c8dac1d417e13d9cb84647b0029d94a7b82593614d6725e447a46d040a'</code></pre></li>
-<li>Run the file. It installs for the current user only.</li>
+<li>Choose a package and download it:
+<div class="table"><table>
+<thead><tr><th>Package</th><th>Size</th><th>When to use it</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/ahmetmum/Apilet/releases/download/v0.7.0/Apilet_0.7.0_x64-setup.exe">Standard installer</a></td><td>about 6 MB</td><td>With internet access. WebView2 is downloaded from Microsoft and installed only if the computer does not have it</td></tr>
+<tr><td><a href="https://github.com/ahmetmum/Apilet/releases/download/v0.7.0/Apilet_0.7.0_x64-offline-setup.exe">Offline installer</a></td><td>about 290 MB</td><td>Without internet access. WebView2 is included in the package</td></tr>
+</tbody></table></div></li>
+<li>Optionally check that the file is intact. The value must match the SHA-256 on the <a href="https://github.com/ahmetmum/Apilet/releases/tag/v0.7.0">release page</a>:
+<pre><code>(Get-FileHash .\Apilet_0.7.0_x64-setup.exe).Hash.ToLower()</code></pre></li>
+<li>Run the file. It installs for the current user only. If WebView2 cannot be installed, setup stops and offers to open Microsoft's download page.</li>
 <li>Open Apilet from the Start menu.</li>
 </ol>
-<div class="note"><strong>SmartScreen warning:</strong> the 0.6.1 package is not signed, so Windows may warn about an unknown publisher. Check the hash above before continuing. Corporate policy may block unsigned files altogether; if so, contact your IT team.</div>
+<div class="note"><strong>SmartScreen warning:</strong> the 0.7.0 package is not signed, so Windows may warn about an unknown publisher. Check the hash before continuing. Corporate policy may block unsigned files altogether; if so, contact your IT team.</div>
 
 <h2 id="en-derleme">Building from source</h2>
 <p>You need Windows, Rust (MSVC toolchain), Visual Studio C++ Build Tools and Node.js LTS.</p>
@@ -465,7 +484,8 @@ npm test</code></pre>
 cd Apilet
 npm ci
 npx tauri dev      # development window
-npx tauri build    # installer</code></pre>
+npx tauri build    # standard package
+npx tauri build --config src-tauri/tauri.offline.conf.json    # offline package</code></pre>
 <p>The installer appears under <code>target\release\bundle\nsis\</code>. Checks to run after a change:</p>
 <pre><code>cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
@@ -476,7 +496,8 @@ npm test</code></pre>
 <h2 id="en-ag">Network requirements</h2>
 <div class="table"><table>
 <thead><tr><th>When</th><th>Access needed</th></tr></thead><tbody>
-<tr><td>Installation</td><td>None</td></tr>
+<tr><td>Standard installation</td><td>Microsoft's download servers, only if WebView2 is missing</td></tr>
+<tr><td>Offline installation</td><td>None</td></tr>
 <tr><td>Usage</td><td>Only the services you call, and the proxy if there is one</td></tr>
 <tr><td>Kerberos</td><td>A domain-joined Windows session and a domain controller</td></tr>
 <tr><td>Building</td><td>crates.io, npm and Tauri's NSIS / WebView2 downloads, or internal mirrors of them</td></tr>
@@ -521,8 +542,17 @@ npm test</code></pre>
 <li>Existing variables are not changed; if a name is taken, a new one such as <code>baseUrl2</code> is used.</li>
 <li>Anything that cannot be imported, such as scripts, is listed at the end.</li>
 </ul>
-<h3>cURL</h3>
-<p>Paste a command written for Bash or Windows cmd into the address box to open it as a request. In the other direction, <strong>Copy as cURL…</strong> in the request menu produces a Bash command. Secrets are masked unless you tick the box.</p>
+<h3>cURL and code generation</h3>
+<p>Paste a command written for Bash or Windows cmd into the address box to open it as a request. In the other direction, <strong>Generate cURL or code…</strong> in the request menu produces a cURL command or program code; choose the language and method at the top of the window. Variables are resolved. Secrets are masked unless you tick the box.</p>
+<div class="table"><table>
+<thead><tr><th>Language</th><th>Methods</th></tr></thead><tbody>
+<tr><td>cURL</td><td>Bash</td></tr>
+<tr><td>C#</td><td>HttpClient, RestSharp, Flurl</td></tr>
+<tr><td>Java</td><td>HttpClient, OkHttp, Apache HttpClient 5</td></tr>
+<tr><td>Python</td><td>requests, httpx, aiohttp</td></tr>
+<tr><td>Node.js</td><td>fetch, axios, got</td></tr>
+</tbody></table></div>
+<p>If the chosen method does not support a setting, a comment at the top of the code says so. Kerberos is included only in the cURL, C# and Python <code>requests</code> code.</p>
 
 <h2 id="en-yedek">Backup and sharing</h2>
 <div class="table"><table>
@@ -530,7 +560,7 @@ npm test</code></pre>
 <tr><td>Back up everything</td><td>Workspace menu, <strong>Back up…</strong></td></tr>
 <tr><td>Restore a backup</td><td>Workspace menu, <strong>Restore from backup…</strong></td></tr>
 <tr><td>Share one collection</td><td>The collection's menu, <strong>Export…</strong>. The recipient opens the file with <strong>Import…</strong></td></tr>
-<tr><td>Share one request</td><td>Request menu, <strong>Copy as cURL…</strong>. The recipient pastes the command into the address box</td></tr>
+<tr><td>Share one request</td><td>Request menu, <strong>Generate cURL or code…</strong>, with cURL as the language. The recipient pastes the command into the address box</td></tr>
 </tbody></table></div>
 <h3>Backup</h3>
 <p>All workspaces, environments and variables go into one JSON file. Restoring adds to the existing records instead of overwriting them, so restoring the same backup twice creates two copies. History and open tabs are not included.</p>
@@ -571,7 +601,7 @@ npm test</code></pre>
 <script>
 (() => {
   const parts = { tr: document.getElementById("tr"), en: document.getElementById("en") };
-  const titles = { tr: "Apilet 0.6.1 Teknik Kılavuz", en: "Apilet 0.6.1 Technical Guide" };
+  const titles = { tr: "Apilet 0.7.0 Teknik Kılavuz", en: "Apilet 0.7.0 Technical Guide" };
   const show = (lang) => {
     for (const key in parts) parts[key].hidden = key !== lang;
     document.documentElement.lang = lang;

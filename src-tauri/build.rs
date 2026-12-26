@@ -18,7 +18,7 @@ fn main() {
         "import_url",
         "export_collection",
         "parse_curl",
-        "format_curl",
+        "format_code",
         "open_workspace",
         "export_backup",
         "import_backup",

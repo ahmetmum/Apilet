@@ -38,7 +38,7 @@ pub fn run() {
             commands::import::import_url,
             commands::import::export_collection,
             commands::import::parse_curl,
-            commands::import::format_curl,
+            commands::import::format_code,
             commands::library::open_workspace,
             commands::library::export_backup,
             commands::library::import_backup,

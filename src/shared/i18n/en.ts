@@ -201,11 +201,13 @@ export const en = {
     "The server's certificate is not checked; someone intercepting the connection could read the tokens and passwords you send.",
   "Ek CA dosyası": "Additional CA file",
 
-  // cURL
-  "cURL olarak kopyala": "Copy as cURL",
-  "cURL olarak kopyala…": "Copy as cURL…",
+  // Koda dönüştürme
+  "cURL veya koda dönüştür": "Generate cURL or code",
+  "cURL veya koda dönüştür…": "Generate cURL or code…",
+  "Kod dili": "Code language",
+  "Kod yöntemi": "Code method",
+  "Üretilen kod": "Generated code",
   Kopyala: "Copy",
-  "cURL komutu": "cURL command",
   "Parola ve token değerlerini açık yaz": "Write passwords and tokens in plain text",
   "Komut Bash yazımındadır: Linux, macOS, WSL ve Git Bash'te çalışır.":
     "The command uses Bash syntax: it works on Linux, macOS, WSL and Git Bash.",

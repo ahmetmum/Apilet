@@ -37,7 +37,7 @@ Dependency direction: `src-tauri` -> `client-http`, `client-auth`, `client-stora
 | Redirects | Reqwest's own handling is off; we follow the chain ourselves |
 | TLS | Windows certificate store, optional additional CA file; verification can be turned off per request |
 | Secrets | AES-256-GCM; the master key is in the operating system's vault |
-| WebView2 | `webviewInstallMode: offlineInstaller` |
+| WebView2 | Two packages: standard (`embedBootstrapper`, downloaded from Microsoft if missing) and offline (`offlineInstaller`) |
 | Language | Turkish and English, without a new dependency. The source text is Turkish: `t("…")` with `shared/i18n/en.ts` in React, `tr!("…", "…")` in Rust |
 | HTML preview | Sandboxed iframe with scripts disabled |
 
@@ -298,6 +298,7 @@ in the real application window.
 - [x] Postman Collection v2.1
 - [x] Search with `Ctrl+K`
 - [x] Exporting a single collection to a file without secrets and importing it back (added on request, 2026-12-25)
+- [x] Turning a request into C#, Java, Python and Node.js code (added on request, 2026-12-26)
 
 **Acceptance:**
 - A working collection is created from the `swagger.json` file of a real internal service.
@@ -319,6 +320,11 @@ in the real application window, and the Phase 5 memory and startup measurements 
 - Tokens and passwords are added as empty secret variables.
 - A cURL command is pasted into the URL box (Bash and cmd syntax). The copied command is for Bash;
   secrets are masked unless explicitly requested.
+- Code generation is in `client-core/src/codegen`, with three methods per language. Variables are
+  resolved and secrets are masked unless explicitly requested. A setting the method does not support
+  (such as an additional CA file in Java) is written as a comment at the top of the code.
+- The generated code was actually run for 14 sample requests (.NET 11, Java 23, Python 3.15,
+  Node.js 26), and the requests that reached a local server were compared. Kerberos code was not tried.
 - `Ctrl+K` searches names, methods, addresses and folder paths in the open workspace.
 
 ### Interface language
@@ -333,6 +339,17 @@ in the real application window, and the Phase 5 memory and startup measurements 
 - Text missing from the dictionary is a compile error.
 - Both languages were reviewed in a browser with the interface running on sample data; they have not
   been tried in the real application window.
+
+### Installation packages
+
+- [x] A small standard package and a separate offline package (added on request, 2026-12-26)
+
+- The standard package is about 6 MB. If WebView2 is missing, the Microsoft installer embedded in the
+  package downloads it. That connection is made by the setup program the user runs, not by the app.
+- If WebView2 cannot be installed, setup stops and offers to open Microsoft's download page; the page
+  opens only if the user agrees (`src-tauri/windows/hooks.nsh`).
+- The offline package is built with `src-tauri/tauri.offline.conf.json` and downloads nothing.
+- The message was checked with a test installer; installation on a computer without WebView2 was not tried.
 
 ### Later
 
