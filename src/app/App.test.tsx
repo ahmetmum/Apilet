@@ -91,7 +91,7 @@ test("sekmeleri ve taslakları geri yükler, değişikliği kaydeder", async () 
       { id: "1", saved: null, draft: spec("http://taslak"), active: false, secrets_lost: false },
       {
         id: "2",
-        saved: { id: "r", name: "Liste", spec: spec("http://kayitli"), secrets_lost: false },
+        saved: { id: "r", name: "Liste", spec: spec("http://kayitli"), docs: null, secrets_lost: false },
         draft: null,
         active: true,
         secrets_lost: true,

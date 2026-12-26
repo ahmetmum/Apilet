@@ -72,7 +72,7 @@ fn second_open_keeps_schema_and_data() {
     }
     let database = support::open(&path).unwrap();
     assert_eq!(database.theme().unwrap(), ThemePreference::Dark);
-    assert!(pragma(&database, "user_version").0.contains('1'));
+    assert!(pragma(&database, "user_version").0.contains('2'));
 }
 
 #[test]

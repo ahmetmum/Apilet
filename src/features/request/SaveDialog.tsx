@@ -39,7 +39,7 @@ export function SaveDialog({ tab, onClose }: { tab: Tab; onClose: () => void }) 
     };
     const { spec } = tab;
     const id = await createRequest(place, name.trim(), spec);
-    useTabs.getState().attach(tab.id, { id, name: name.trim(), spec });
+    useTabs.getState().attach(tab.id, { id, name: name.trim(), spec, docs: null });
     onClose();
     await refreshTree();
   };

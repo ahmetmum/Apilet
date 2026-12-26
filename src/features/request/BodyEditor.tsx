@@ -1,11 +1,13 @@
+import { useMemo } from "react";
 import { t } from "../../shared/i18n";
-import type { Body, MultipartPart } from "../../shared/ipc";
+import type { Body, FieldDocs, MultipartPart } from "../../shared/ipc";
 import { CodeEditor } from "../../shared/ui/CodeEditor";
 import { FileInput } from "../../shared/ui/FileInput";
 import { TemplateInput } from "../environments/TemplateInput";
 import { useDescribeVariable } from "../environments/store";
 import { FieldList } from "./FieldList";
 import { RowList } from "./RowList";
+import { checkJson, checkText } from "./validation";
 
 const types = (): { value: Body["type"]; label: string }[] => [
   { value: "none", label: t("Yok") },
@@ -15,6 +17,7 @@ const types = (): { value: Body["type"]; label: string }[] => [
   { value: "multipart", label: "Multipart" },
 ];
 
+const SHOWN_WARNINGS = 3;
 const EMPTY_PART: MultipartPart = { enabled: true, key: "", value: { type: "text", text: "" } };
 
 /** Tür değişince metin JSON ile düz metin arasında korunur. */
@@ -35,11 +38,15 @@ function convert(body: Body, type: Body["type"]): Body {
 
 interface BodyEditorProps {
   body: Body;
+  /** Belgede tanımlı gövde alanları. */
+  docs: FieldDocs[];
   onChange: (body: Body) => void;
 }
 
-export function BodyEditor({ body, onChange }: BodyEditorProps) {
+export function BodyEditor({ body, docs, onChange }: BodyEditorProps) {
   const describe = useDescribeVariable();
+  const json = body.type === "json" ? body.text : null;
+  const warnings = useMemo(() => (json === null ? [] : checkJson(docs, json)), [docs, json]);
   return (
     <div className="flex h-full flex-col gap-3">
       <select
@@ -65,8 +72,20 @@ export function BodyEditor({ body, onChange }: BodyEditorProps) {
           />
         </div>
       )}
+      {warnings.length > 0 && (
+        <ul role="status" aria-label={t("Gövde uyarıları")} className="shrink-0 text-warn">
+          {warnings.slice(0, SHOWN_WARNINGS).map(({ path, message }) => (
+            <li key={path}>
+              <span className="font-mono">{path}</span>: {message}
+            </li>
+          ))}
+          {warnings.length > SHOWN_WARNINGS && (
+            <li>{t("{count} uyarı daha var", { count: warnings.length - SHOWN_WARNINGS })}</li>
+          )}
+        </ul>
+      )}
       {body.type === "form" && (
-        <FieldList noun={t("Alan")} fields={body.fields} onChange={(fields) => onChange({ ...body, fields })} />
+        <FieldList noun={t("Alan")} fields={body.fields} docs={docs} onChange={(fields) => onChange({ ...body, fields })} />
       )}
       {body.type === "multipart" && (
         <RowList
@@ -74,6 +93,10 @@ export function BodyEditor({ body, onChange }: BodyEditorProps) {
           rows={body.parts}
           empty={EMPTY_PART}
           onChange={(parts) => onChange({ ...body, parts })}
+          warn={({ key, value }) => {
+            const field = docs.find(({ name }) => name === key.trim());
+            return field && value.type === "text" ? checkText(field, value.text) : null;
+          }}
           renderValue={({ value }, label, update) => (
             <>
               <select

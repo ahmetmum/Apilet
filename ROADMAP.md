@@ -291,6 +291,8 @@ penceresinde henüz denenmedi.
 - [x] `Ctrl+K` ile arama
 - [x] Tek koleksiyonu sırsız dosyaya aktarma ve geri alma (2026-12-25, istek üzerine eklendi)
 - [x] İsteği C#, Java, Python ve Node.js koduna dönüştürme (2026-12-26, istek üzerine eklendi)
+- [x] Belge sekmesi: OpenAPI/Swagger açıklamaları, alan türleri ve yanıt örnekleri (2026-12-26, istek üzerine eklendi)
+- [x] Belgedeki türe uymayan değerde uyarı (2026-12-26, istek üzerine eklendi)
 
 **Kabul:**
 - Gerçek bir iç servisin `swagger.json` dosyasından çalışan koleksiyon oluşuyor.
@@ -317,6 +319,14 @@ uygulama penceresinde denenmedi, Faz 5 bellek ve açılış ölçümü yapılmad
   kodun başına yorum olarak yazılır.
 - Üretilen kodlar 14 örnek istekle gerçekten çalıştırıldı (.NET 11, Java 23, Python 3.15,
   Node.js 26) ve yerel sunucuya ulaşan istekler karşılaştırıldı. Kerberos kodu denenmedi.
+- Belge, isteğin `docs_json` sütununda durur (migration 0002). Koleksiyon dosyası ve yedekle
+  taşınır. Salt okunurdur; biçimlendirme (Markdown) yorumlanmaz. Bir gövdede en çok 200 alan,
+  yanıt başına en çok 64 KB örnek saklanır. Önceden aktarılmış isteklerde belge yoktur.
+- Yazılı örneği olmayan yanıtta örnek şemadan üretilir ve böyle olduğu gösterilir.
+- Tür uyarısı URL parametresi, header, form ve JSON gövdede çalışır; göndermeyi engellemez.
+  Değişken başvurusu içeren ve boş değerler denetlenmez, yol parametreleri de denetlenmez.
+- Belge ve etiketlerin genel açıklamaları ile Postman açıklamaları aktarılmaz, bildirilir.
+- Belge sekmesi örnek veriyle tarayıcıda gözden geçirildi; gerçek uygulama penceresinde denenmedi.
 - `Ctrl+K` açık workspace'te ad, yöntem, adres ve klasör yolunda arar.
 
 ### Arayüz dili

@@ -6,6 +6,7 @@ import {
   closeResponse,
   getRequest,
   openHistory,
+  type RequestDocs,
   type RequestSpec,
   type ResponseSummary,
   type RestoredTab,
@@ -40,7 +41,7 @@ export const emptySpec: RequestSpec = {
 export interface Tab {
   id: string;
   /** Bağlı kayıtlı istek ve son kaydedilen hali. */
-  saved: { id: string; name: string; spec: RequestSpec } | null;
+  saved: { id: string; name: string; spec: RequestSpec; docs: RequestDocs | null } | null;
   spec: RequestSpec;
   secretsLost: boolean;
   /** Süren isteğin kimliği. */
@@ -155,11 +156,11 @@ export const useTabs = create<TabsState>()((set, get) => {
       const findOpen = () => get().tabs.find((tab) => tab.saved?.id === requestId);
       const open = findOpen();
       if (open) return set({ activeId: open.id });
-      const { id, name, spec, secrets_lost } = await getRequest(requestId);
+      const { id, name, spec, docs, secrets_lost } = await getRequest(requestId);
       // Çift tıklamada istek ikinci kez okunmuş olabilir.
       const meanwhile = findOpen();
       if (meanwhile) return set({ activeId: meanwhile.id });
-      show(newTab({ saved: { id, name, spec }, spec, secretsLost: secrets_lost }));
+      show(newTab({ saved: { id, name, spec, docs }, spec, secretsLost: secrets_lost }));
     },
     openFromHistory: async (historyId) => {
       const responseId = crypto.randomUUID();
@@ -174,9 +175,8 @@ export const useTabs = create<TabsState>()((set, get) => {
     },
     save: async (tab) => {
       if (!tab.saved) return;
-      const { id, name } = tab.saved;
-      await updateRequest(id, tab.spec);
-      patchTab(tab.id, { saved: { id, name, spec: tab.spec } });
+      await updateRequest(tab.saved.id, tab.spec);
+      patchTab(tab.id, { saved: { ...tab.saved, spec: tab.spec } });
     },
     attach: (tabId, saved) => patchTab(tabId, { saved }),
     syncTree: (tree) => {

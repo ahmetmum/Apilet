@@ -6,6 +6,7 @@ use client_core::language::text;
 use client_core::tr;
 use std::collections::HashMap;
 
+use client_core::docs::RequestDocs;
 use client_core::environment::VariableRecord;
 use client_core::import::{ImportedFolder, ImportedRequest};
 use client_core::library::{Placement, Tree};
@@ -94,12 +95,12 @@ impl Database {
         for workspace in self.workspaces()? {
             globals = export_variables(self.variables(&workspace.id)?, true);
             let tree = self.tree(&workspace.id)?;
-            let mut specs = self.workspace_specs(&workspace.id)?;
+            let mut requests = self.workspace_requests(&workspace.id)?;
             let collections = tree
                 .collections
                 .iter()
                 .map(|collection| {
-                    export_level(&tree, &mut specs, &collection.name, &collection.id, None)
+                    export_level(&tree, &mut requests, &collection.name, &collection.id, None)
                 })
                 .collect::<Result<_, _>>()?;
             workspaces.push(WorkspaceBackup {
@@ -231,31 +232,32 @@ impl Database {
         })
     }
 
-    /// İsteklerin sırsız hallerini kimlikleriyle okur.
-    pub(crate) fn workspace_specs(
+    /// İsteklerin sırsız hallerini ve belgelerini kimlikleriyle okur.
+    pub(crate) fn workspace_requests(
         &self,
         workspace_id: &str,
-    ) -> Result<HashMap<String, RequestSpec>, StorageError> {
-        let rows: Vec<(String, String)> = self.read(|connection| {
+    ) -> Result<HashMap<String, StoredRequest>, StorageError> {
+        let rows: Vec<(String, String, Option<String>)> = self.read(|connection| {
             collect(
                 connection,
-                "SELECT r.id, r.spec_json FROM requests r
+                "SELECT r.id, r.spec_json, r.docs_json FROM requests r
                  JOIN collections c ON c.id = r.collection_id WHERE c.workspace_id = ?1",
                 [workspace_id],
-                |row| Ok((row.get(0)?, row.get(1)?)),
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
             )
         })?;
         rows.into_iter()
-            .map(|(id, json)| {
+            .map(|(id, json, docs)| {
                 let mut spec = spec::decode_public(&json)?;
                 // Ayırma kuralı sonradan genişlemişse eski kayıtta açık değer kalmış olabilir.
                 take_secrets(&mut spec);
-                Ok((id, spec))
+                Ok((id, (spec, spec::decode_docs(docs.as_deref()))))
             })
             .collect()
     }
 }
 
+type StoredRequest = (RequestSpec, Option<RequestDocs>);
 type PreparedVariable = (Option<String>, VariableRecord, Content);
 
 fn prepare_variables(
@@ -323,7 +325,7 @@ fn find_environment<'a>(
 
 pub(crate) fn export_level(
     tree: &Tree,
-    specs: &mut HashMap<String, RequestSpec>,
+    stored: &mut HashMap<String, StoredRequest>,
     name: &str,
     collection_id: &str,
     parent: Option<&str>,
@@ -333,7 +335,7 @@ pub(crate) fn export_level(
         if folder.collection_id == collection_id && folder.parent_id.as_deref() == parent {
             folders.push(export_level(
                 tree,
-                specs,
+                stored,
                 &folder.name,
                 collection_id,
                 Some(&folder.id),
@@ -346,9 +348,11 @@ pub(crate) fn export_level(
         .filter(|item| item.collection_id == collection_id && item.folder_id.as_deref() == parent)
         // Ağaç okunduktan sonra silinen istek atlanır.
         .filter_map(|item| {
+            let (spec, docs) = stored.remove(&item.id)?;
             Some(ImportedRequest {
                 name: item.name.clone(),
-                spec: specs.remove(&item.id)?,
+                spec,
+                docs,
             })
         })
         .collect();
@@ -362,7 +366,8 @@ pub(crate) fn export_level(
 pub(crate) struct PreparedLevel {
     pub name: String,
     folders: Vec<PreparedLevel>,
-    requests: Vec<(String, spec::PreparedSpec)>,
+    /// Ad, istek ve varsa belgesi (JSON).
+    requests: Vec<(String, spec::PreparedSpec, Option<String>)>,
 }
 
 pub(crate) fn prepare_levels(
@@ -382,6 +387,7 @@ pub(crate) fn prepare_levels(
                         Ok((
                             clean_name(&request.name)?,
                             spec::prepare(vault, request.spec)?,
+                            spec::encode_docs(request.docs.as_ref())?,
                         ))
                     })
                     .collect::<Result<_, StorageError>>()?,
@@ -403,8 +409,8 @@ pub(crate) fn import_level(
         };
         import_level(transaction, folder, &inside)?;
     }
-    for (name, prepared) in &level.requests {
-        insert_request(transaction, place, name, prepared)?;
+    for (name, prepared, docs) in &level.requests {
+        insert_request(transaction, place, name, prepared, docs.as_deref())?;
     }
     Ok(())
 }

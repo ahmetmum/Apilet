@@ -187,7 +187,7 @@ impl Database {
         self.write(move |connection| {
             let transaction = connection.transaction()?;
             check_placement(&transaction, &place)?;
-            let id = insert_request(&transaction, &place, &name, &prepared)?;
+            let id = insert_request(&transaction, &place, &name, &prepared, None)?;
             transaction.commit()?;
             Ok(id)
         })
@@ -215,11 +215,11 @@ impl Database {
 
     pub fn request(&self, id: &str) -> Result<SavedRequest, StorageError> {
         self.read(|connection| {
-            let (name, json): (String, String) = connection
+            let (name, json, docs): (String, String, Option<String>) = connection
                 .query_row(
-                    "SELECT name, spec_json FROM requests WHERE id = ?1",
+                    "SELECT name, spec_json, docs_json FROM requests WHERE id = ?1",
                     [id],
-                    |row| Ok((row.get(0)?, row.get(1)?)),
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
                 )
                 .optional()?
                 .ok_or(StorageError::NotFound)?;
@@ -228,6 +228,7 @@ impl Database {
                 id: id.to_owned(),
                 name,
                 spec,
+                docs: spec::decode_docs(docs.as_deref()),
                 secrets_lost,
             })
         })
@@ -490,14 +491,15 @@ pub(crate) fn insert_request(
     place: &Placement,
     name: &str,
     prepared: &spec::PreparedSpec,
+    docs_json: Option<&str>,
 ) -> Result<String, StorageError> {
     let id = new_id();
     prepared.insert_secret(connection)?;
     connection.execute(
         "INSERT INTO requests (id, collection_id, folder_id, name, method, url, spec_json,
-                               sort_order, created_at, updated_at)
+                               sort_order, created_at, updated_at, docs_json)
          VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, (SELECT COALESCE(MAX(sort_order), -1) + 1
-             FROM requests WHERE collection_id = ?2 AND folder_id IS ?3), ?8, ?8)",
+             FROM requests WHERE collection_id = ?2 AND folder_id IS ?3), ?8, ?8, ?9)",
         params![
             id,
             place.collection_id,
@@ -506,7 +508,8 @@ pub(crate) fn insert_request(
             prepared.method,
             prepared.url,
             prepared.json,
-            now_ms()
+            now_ms(),
+            docs_json
         ],
     )?;
     Ok(id)

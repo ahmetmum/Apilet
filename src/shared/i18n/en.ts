@@ -225,6 +225,29 @@ export const en = {
   "{name} sekmesini kapat": "Close tab {name}",
   "Sekmeler kaydedilemedi: {error}": "The tabs could not be saved: {error}",
 
+  // Belge
+  Belge: "Docs",
+  "Belge yok": "No documentation",
+  "OpenAPI veya Swagger'dan aktarılan isteklerin açıklama ve yanıt örnekleri burada görünür.":
+    "Descriptions and example responses of requests imported from OpenAPI or Swagger appear here.",
+  Yol: "Path",
+  Tür: "Type",
+  Açıklama: "Description",
+  zorunlu: "required",
+  Yanıtlar: "Responses",
+  "Şemadan üretilen örnek": "Example generated from the schema",
+  "Belgedeki örnek": "Example from the document",
+  "{status} yanıt örneği": "{status} example response",
+  "İzin verilen değerler: {values}": "Allowed values: {values}",
+  "Tam sayı bekleniyor": "An integer is expected",
+  "Sayı bekleniyor": "A number is expected",
+  "true veya false bekleniyor": "true or false is expected",
+  "Metin bekleniyor": "Text is expected",
+  "Liste bekleniyor": "A list is expected",
+  "Nesne bekleniyor": "An object is expected",
+  "Gövde uyarıları": "Body warnings",
+  "{count} uyarı daha var": "{count} more warnings",
+
   // Yanıt
   Yanıt: "Response",
   "Yanıt bölümleri": "Response sections",

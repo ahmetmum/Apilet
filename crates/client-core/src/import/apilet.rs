@@ -221,6 +221,7 @@ mod tests {
                 requests: vec![ImportedRequest {
                     name: "Ekle".into(),
                     spec,
+                    docs: None,
                 }],
                 ..Default::default()
             }],
@@ -265,6 +266,7 @@ mod tests {
                     "GET",
                     "{{adres}}/{{api_token}}/{{posta}}/{{session}}".into(),
                 ),
+                docs: None,
             }],
             ..Default::default()
         };
@@ -292,6 +294,7 @@ mod tests {
                 requests: vec![ImportedRequest {
                     name: "a".into(),
                     spec,
+                    docs: None,
                 }],
                 ..Default::default()
             },

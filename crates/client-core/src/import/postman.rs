@@ -119,7 +119,11 @@ impl Converter {
                 folder.folders.push(self.folder(item, &name, &path, &auth));
             } else {
                 let spec = self.request(item, &path, &auth);
-                folder.requests.push(ImportedRequest { name, spec });
+                folder.requests.push(ImportedRequest {
+                    name,
+                    spec,
+                    docs: None,
+                });
             }
         }
         folder

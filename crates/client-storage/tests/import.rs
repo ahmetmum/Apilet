@@ -12,7 +12,8 @@ const SECRET: &str = "COK-GIZLI-77aa";
 
 const SWAGGER: &str = r#"{"swagger": "2.0", "info": {"title": "Servis"}, "host": "h", "schemes": ["http"],
     "security": [{"b": []}], "securityDefinitions": {"b": {"type": "basic"}},
-    "paths": {"/a": {"get": {"tags": ["T"], "summary": "Getir"}}}}"#;
+    "paths": {"/a": {"get": {"tags": ["T"], "summary": "Getir",
+        "description": "Kayıtları verir", "responses": {"200": {"description": "Tamam"}}}}}}"#;
 
 #[test]
 fn importing_twice_never_touches_existing_records() {
@@ -144,6 +145,27 @@ fn exported_collection_opens_in_another_database_without_secrets() {
         (tree.collections.len(), tree.folders[0].name.as_str()),
         (1, "T")
     );
+    // Belge dosyayla taşınır; elle eklenen istekte yoktur.
+    let docs = |name: &str| {
+        let item = tree.requests.iter().find(|item| item.name == name).unwrap();
+        target.request(&item.id).unwrap().docs
+    };
+    let imported = docs("Getir").unwrap();
+    assert_eq!(imported.description, "Kayıtları verir");
+    assert_eq!(imported.responses[0].description, "Tamam");
+    assert!(docs("Tokenli").is_none());
+    // İstek düzenlenince belge kalır, yedekle de taşınır.
+    let id = &tree.requests.iter().find(|r| r.name == "Getir").unwrap().id;
+    let edited = RequestSpec::new("GET", "http://baska".into());
+    target.update_request(id, edited).unwrap();
+    assert_eq!(docs("Getir"), Some(imported.clone()));
+    let backup = target.export_backup().unwrap();
+    let restored = open(&folder.path().join("c.db")).unwrap();
+    let copy = restored.import_backup(&backup).unwrap().unwrap();
+    let copied = restored.tree(&copy).unwrap().requests;
+    let item = copied.iter().find(|item| item.name == "Getir").unwrap();
+    assert_eq!(restored.request(&item.id).unwrap().docs, Some(imported));
+
     let set = target.variable_set(&workspace).unwrap();
     assert_eq!(set.resolve("{{baseUrl}}").unwrap(), "http://h");
     assert!(set.resolve("{{password}}").is_err());

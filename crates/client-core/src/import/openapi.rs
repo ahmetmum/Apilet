@@ -9,6 +9,7 @@ use super::{
     Imported, ImportedFolder, ImportedRequest, ImportedVariable, Notes, array, name_or, plain,
     variable_name,
 };
+use crate::docs::{FieldDocs, ParameterDocs, ParameterPlace, RequestDocs, ResponseDocs};
 use crate::request::{ApiKeyPlacement, Auth, Body, Field, MultipartPart, PartValue, RequestSpec};
 
 const METHODS: [&str; 8] = [
@@ -16,6 +17,10 @@ const METHODS: [&str; 8] = [
 ];
 /// Örnek gövdede üretilecek en çok değer; iç içe şemalar üstel büyüyebilir.
 const SAMPLE_BUDGET: u32 = 2_000;
+/// Bir gövde için belgelenecek en çok alan.
+const MAX_FIELDS: usize = 200;
+/// Saklanacak en uzun yanıt örneği (bayt).
+const MAX_EXAMPLE: usize = 64 * 1024;
 /// İzlenecek iç içe `$ref` sayısı; uzun zincir yığını taşırabilir.
 const MAX_REFERENCES: usize = 32;
 
@@ -26,6 +31,7 @@ pub(super) fn convert(root: &Value, source: Option<&Url>) -> Imported {
         v2: root["swagger"].is_string(),
         notes: Notes::default(),
         variables: Vec::new(),
+        hidden: "readOnly",
     };
     let folder = converter.collection();
     let base_url = converter.base_url();
@@ -48,6 +54,8 @@ struct Converter<'a> {
     v2: bool,
     notes: Notes,
     variables: Vec<ImportedVariable>,
+    /// Örnekte ve belgede atlanan alanlar: istekte `readOnly`, yanıtta `writeOnly`.
+    hidden: &'static str,
 }
 
 impl<'a> Converter<'a> {
@@ -78,6 +86,13 @@ impl<'a> Converter<'a> {
             }
         }
         folder.folders.retain(|folder| !folder.requests.is_empty());
+        let described = |value: &Value| !description(value).is_empty();
+        if described(&root["info"]) || array(root, "tags").iter().any(described) {
+            self.notes.add(text(
+                "Belgenin ve etiketlerin genel açıklamaları aktarılmadı",
+                "The general descriptions of the document and its tags were not imported",
+            ));
+        }
         if root["webhooks"].is_object() {
             self.notes.add(text(
                 "Webhook tanımları aktarılmadı",
@@ -209,10 +224,271 @@ impl<'a> Converter<'a> {
         let name = [&operation["summary"], &operation["operationId"]]
             .iter()
             .find_map(|value| value.as_str().filter(|text| !text.trim().is_empty()));
+        let docs = self.docs(item, operation, &parameters);
         ImportedRequest {
             name: name_or(name, path),
             spec,
+            docs: Some(docs).filter(|docs| !docs.is_empty()),
         }
+    }
+
+    fn docs(
+        &mut self,
+        item: &'a Value,
+        operation: &'a Value,
+        parameters: &[&'a Value],
+    ) -> RequestDocs {
+        let mut docs = RequestDocs {
+            description: [operation, item]
+                .map(description)
+                .into_iter()
+                .find(|text| !text.is_empty())
+                .unwrap_or_default(),
+            ..RequestDocs::default()
+        };
+        for parameter in parameters {
+            // Swagger 2.0'da tür doğrudan parametrededir.
+            let schema = match &parameter["content"] {
+                _ if self.v2 => *parameter,
+                Value::Object(content) => content
+                    .values()
+                    .next()
+                    .map_or(&Value::Null, |media| &media["schema"]),
+                _ => &parameter["schema"],
+            };
+            let place = match parameter["in"].as_str() {
+                Some("path") => ParameterPlace::Path,
+                Some("query") => ParameterPlace::Query,
+                Some("header") => ParameterPlace::Header,
+                Some("cookie") => ParameterPlace::Cookie,
+                Some("body") => {
+                    docs.body_description = description(parameter);
+                    docs.body = self.fields(&parameter["schema"]);
+                    continue;
+                }
+                Some("formData") => {
+                    let field = self.field(plain(&parameter["name"]), schema, parameter);
+                    docs.body.push(field);
+                    continue;
+                }
+                _ => continue,
+            };
+            let field = self.field(plain(&parameter["name"]), schema, parameter);
+            docs.parameters.push(ParameterDocs { place, field });
+        }
+        let body = self.follow(&operation["requestBody"]);
+        if let Some((_, media)) = media_types(body) {
+            docs.body_description = description(body);
+            docs.body = self.fields(&media["schema"]);
+        }
+        self.hidden = "writeOnly";
+        for (status, response) in operation["responses"].as_object().into_iter().flatten() {
+            // `x-` ile başlayanlar belgeye özel eklerdir.
+            if !status.starts_with("x-") {
+                let response = self.response(status, response, operation);
+                docs.responses.push(response);
+            }
+        }
+        self.hidden = "readOnly";
+        docs
+    }
+
+    fn response(
+        &mut self,
+        status: &str,
+        response: &'a Value,
+        operation: &'a Value,
+    ) -> ResponseDocs {
+        let response = self.follow(response);
+        let mut docs = ResponseDocs {
+            status: status.to_owned(),
+            description: description(response),
+            media_type: String::new(),
+            example: String::new(),
+            generated: false,
+            fields: Vec::new(),
+        };
+        let (kind, schema, written) = if self.v2 {
+            let examples = response["examples"].as_object();
+            let example = preferred(examples.into_iter().flatten().map(|(k, v)| (&**k, v)));
+            let produces = [operation, self.root]
+                .into_iter()
+                .map(|owner| array(owner, "produces"))
+                .find(|list| !list.is_empty())
+                .unwrap_or_default();
+            let kinds = produces.iter().filter_map(Value::as_str);
+            let produced = preferred(kinds.map(|kind| (kind, &Value::Null)));
+            let schema = &response["schema"];
+            if example.is_none() && schema.is_null() {
+                return docs;
+            }
+            let kind = example.or(produced).map_or("application/json", |(k, _)| k);
+            (kind, schema, example.map(|(_, value)| value.clone()))
+        } else {
+            let Some((kind, media)) = media_types(response) else {
+                return docs;
+            };
+            (kind, &media["schema"], self.example(media))
+        };
+        kind.clone_into(&mut docs.media_type);
+        docs.fields = self.fields(schema);
+        let written = written.or_else(|| self.explicit(schema));
+        docs.generated = written.is_none();
+        let example =
+            written.or_else(|| self.sample(schema, &mut Vec::new(), &mut { SAMPLE_BUDGET }));
+        docs.example = match example {
+            None => String::new(),
+            // Bazı belgelerde JSON örneği metin olarak yazılıdır.
+            Some(Value::String(text))
+                if !matches!(media_kind(kind), Media::Json)
+                    || serde_json::from_str::<Value>(&text).is_ok_and(|v| !v.is_string()) =>
+            {
+                text
+            }
+            Some(value) if matches!(media_kind(kind), Media::Json) => {
+                serde_json::to_string_pretty(&value).unwrap_or_default()
+            }
+            // Şemadan XML gibi bir metin üretilemez.
+            Some(_) => String::new(),
+        };
+        if docs.example.len() > MAX_EXAMPLE {
+            docs.example
+                .truncate(docs.example.floor_char_boundary(MAX_EXAMPLE));
+            docs.example.push_str("\n…");
+        }
+        docs.generated &= !docs.example.is_empty();
+        docs
+    }
+
+    /// Şemadaki alanlar, iç içe olanlar noktalı yoluyla.
+    fn fields(&mut self, schema: &'a Value) -> Vec<FieldDocs> {
+        let mut fields = Vec::new();
+        self.collect_fields(
+            schema,
+            "",
+            &mut Vec::new(),
+            &mut { SAMPLE_BUDGET },
+            &mut fields,
+        );
+        fields
+    }
+
+    fn collect_fields(
+        &mut self,
+        schema: &'a Value,
+        prefix: &str,
+        stack: &mut Vec<&'a str>,
+        budget: &mut u32,
+        fields: &mut Vec<FieldDocs>,
+    ) {
+        if *budget == 0 || fields.len() == MAX_FIELDS {
+            return;
+        }
+        *budget -= 1;
+        if let Some(reference) = schema["$ref"].as_str() {
+            if stack.len() < MAX_REFERENCES && !stack.contains(&reference) {
+                stack.push(reference);
+                let target = self.follow_once(reference);
+                self.collect_fields(target, prefix, stack, budget, fields);
+                stack.pop();
+            }
+            return;
+        }
+        for part in array(schema, "allOf") {
+            self.collect_fields(part, prefix, stack, budget, fields);
+        }
+        // Gösterilen örnek de ilk seçeneğe göre üretilir.
+        for key in ["oneOf", "anyOf"] {
+            let mut choices = array(schema, key).iter();
+            if let Some(choice) = choices.find(|choice| choice["type"] != "null") {
+                self.collect_fields(choice, prefix, stack, budget, fields);
+            }
+        }
+        if schema["items"].is_object() {
+            let prefix = format!("{prefix}[]");
+            self.collect_fields(&schema["items"], &prefix, stack, budget, fields);
+        }
+        for (name, property) in schema["properties"].as_object().into_iter().flatten() {
+            if self.follow(property)[self.hidden] == true {
+                continue;
+            }
+            if fields.len() == MAX_FIELDS {
+                return;
+            }
+            let path = if prefix.is_empty() {
+                name.clone()
+            } else {
+                format!("{prefix}.{name}")
+            };
+            let mut field = self.field(path.clone(), property, property);
+            field.required = is_required(schema, name);
+            fields.push(field);
+            self.collect_fields(property, &path, stack, budget, fields);
+        }
+    }
+
+    /// `owner` açıklamanın ve zorunluluğun yazıldığı yerdir.
+    fn field(&mut self, name: String, schema: &'a Value, owner: &'a Value) -> FieldDocs {
+        let target = self.unwrap(schema);
+        let (kind, format) = self.kind(target, 0);
+        let mut text = description(owner);
+        if text.is_empty() {
+            text = description(target);
+        }
+        let mut values = array(target, "enum");
+        if values.is_empty() {
+            values = array(self.unwrap(&target["items"]), "enum");
+        }
+        FieldDocs {
+            name,
+            kind,
+            format,
+            allowed: values.iter().filter(|v| !v.is_null()).map(plain).collect(),
+            required: owner["required"] == true,
+            description: text,
+        }
+    }
+
+    /// `$ref`'i ve tek şemayı saran `allOf`'u açar.
+    fn unwrap(&mut self, schema: &'a Value) -> &'a Value {
+        let mut schema = self.follow(schema);
+        for _ in 0..MAX_REFERENCES {
+            let mut inner = ["allOf", "oneOf", "anyOf"].into_iter().flat_map(|key| {
+                array(schema, key)
+                    .iter()
+                    .filter(|part| part["type"] != "null")
+            });
+            match (inner.next(), inner.next()) {
+                (Some(only), None) if schema["properties"].is_null() => {
+                    schema = self.follow(only);
+                }
+                _ => break,
+            }
+        }
+        schema
+    }
+
+    /// Tür ve ek biçim. Birden çok türe izin veriliyorsa tür `a | b` olur.
+    fn kind(&mut self, schema: &'a Value, depth: u32) -> (String, String) {
+        let format = plain(&schema["format"]);
+        let kind = match &schema["type"] {
+            Value::Array(kinds) => {
+                let kinds = kinds.iter().filter(|kind| *kind != "null").map(plain);
+                kinds.collect::<Vec<_>>().join(" | ")
+            }
+            Value::Null
+                if schema["properties"].is_object() || !array(schema, "allOf").is_empty() =>
+            {
+                "object".into()
+            }
+            kind => plain(kind),
+        };
+        if kind == "array" && depth < 4 {
+            let items = self.unwrap(&schema["items"]);
+            let (kind, format) = self.kind(items, depth + 1);
+            return (format!("{kind}[]"), format);
+        }
+        (kind, format)
     }
 
     /// `{id}` yerine örnek değeri, yoksa `{{id}}` başvurusunu koyar.
@@ -322,11 +598,7 @@ impl<'a> Converter<'a> {
 
     fn openapi_body(&mut self, spec: &mut RequestSpec, operation: &'a Value, place: &str) {
         let body = self.follow(&operation["requestBody"]);
-        let Some(content) = body["content"].as_object() else {
-            return;
-        };
-        let Some((kind, media)) = preferred(content.iter().map(|(kind, media)| (&**kind, media)))
-        else {
+        let Some((kind, media)) = media_types(body) else {
             return;
         };
         let schema = self.follow(&media["schema"]);
@@ -497,8 +769,8 @@ impl<'a> Converter<'a> {
                 }
             }
             for (name, property) in schema["properties"].as_object().into_iter().flatten() {
-                let read_only = self.follow(property)["readOnly"] == true;
-                if !read_only && let Some(value) = self.sample(property, stack, budget) {
+                let hidden = self.follow(property)[self.hidden] == true;
+                if !hidden && let Some(value) = self.sample(property, stack, budget) {
                     merged.insert(name.clone(), value);
                 }
             }
@@ -722,6 +994,16 @@ fn encode_segment(text: &str) -> String {
     url.path().trim_start_matches('/').to_owned()
 }
 
+fn description(value: &Value) -> String {
+    let text = value["description"].as_str().unwrap_or_default();
+    text.trim().to_owned()
+}
+
+fn media_types(owner: &Value) -> Option<(&str, &Value)> {
+    let content = owner["content"].as_object()?;
+    preferred(content.iter().map(|(kind, media)| (&**kind, media)))
+}
+
 fn is_required(schema: &Value, name: &str) -> bool {
     array(schema, "required").iter().any(|item| item == name)
 }
@@ -922,6 +1204,127 @@ mod tests {
         assert_eq!(from_http.variables[0].value, "http://eski:81/v1");
     }
 
+    fn docs<'a>(folder: &'a ImportedFolder, name: &str) -> &'a RequestDocs {
+        let mut requests = folder.folders.iter().flat_map(|f| &f.requests);
+        let found = folder.requests.iter().find(|r| r.name == name);
+        let found = found.or_else(|| requests.find(|r| r.name == name));
+        found.unwrap().docs.as_ref().unwrap()
+    }
+
+    fn summary(fields: &[FieldDocs]) -> Vec<(&str, &str, bool)> {
+        fields
+            .iter()
+            .map(|field| (&*field.name, &*field.kind, field.required))
+            .collect()
+    }
+
+    #[test]
+    fn descriptions_types_and_responses_are_kept() {
+        let text = r##"{
+          "openapi": "3.0.1", "info": {"title": "A", "description": "Genel"},
+          "paths": {"/s/{id}": {"put": {"summary": "Güncelle", "description": " Siparişi günceller. ",
+            "parameters": [
+              {"name": "id", "in": "path", "required": true, "description": "Sipariş no", "schema": {"type": "integer", "format": "int64"}},
+              {"name": "dil", "in": "query", "schema": {"$ref": "#/components/schemas/Dil"}},
+              {"name": "no", "in": "query", "schema": {"type": "array", "items": {"type": "integer"}}}],
+            "requestBody": {"description": "Yeni hali", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/S"}}}},
+            "responses": {
+              "200": {"description": "Tamam", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/S"}}}},
+              "400": {"description": "Hatalı", "content": {"application/json": {"example": {"hata": "tutar"}}}},
+              "404": {"$ref": "#/components/responses/Yok"},
+              "x-ek": {}}}}},
+          "components": {
+            "responses": {"Yok": {"description": "Bulunamadı"}},
+            "schemas": {
+              "Dil": {"type": "string", "description": "Dil kodu", "enum": ["tr", "en"]},
+              "S": {"type": "object", "required": ["tutar"], "properties": {
+                "alt": {"type": "array", "items": {"$ref": "#/components/schemas/S"}},
+                "dil": {"allOf": [{"$ref": "#/components/schemas/Dil"}], "description": "Yazışma dili"},
+                "no": {"type": "integer", "readOnly": true},
+                "parola": {"type": "string", "writeOnly": true},
+                "satir": {"type": "array", "items": {"type": "object", "properties": {"adet": {"type": "integer"}}}},
+                "tutar": {"type": ["number", "null"], "description": "KDV dahil"}}}}}
+        }"##;
+        let imported = import(text, "");
+        let docs = docs(&imported.root, "Güncelle");
+        assert_eq!(docs.description, "Siparişi günceller.");
+        let parameters: Vec<_> = docs.parameters.iter().map(|p| p.field.clone()).collect();
+        assert_eq!(
+            summary(&parameters),
+            [
+                ("id", "integer", true),
+                ("dil", "string", false),
+                ("no", "integer[]", false)
+            ]
+        );
+        assert_eq!(docs.parameters[0].place, ParameterPlace::Path);
+        assert_eq!(parameters[0].format, "int64");
+        assert_eq!(parameters[1].description, "Dil kodu");
+        assert_eq!(parameters[1].allowed, ["tr", "en"]);
+
+        assert_eq!(docs.body_description, "Yeni hali");
+        assert_eq!(
+            summary(&docs.body),
+            [
+                ("alt", "object[]", false),
+                ("dil", "string", false),
+                ("parola", "string", false),
+                ("satir", "object[]", false),
+                ("satir[].adet", "integer", false),
+                ("tutar", "number", true)
+            ]
+        );
+        assert_eq!(docs.body[1].description, "Yazışma dili");
+        assert_eq!(docs.body[1].allowed, ["tr", "en"]);
+
+        let [ok, bad, missing] = &docs.responses[..] else {
+            panic!("üç yanıt bekleniyordu: {:?}", docs.responses);
+        };
+        assert_eq!((&*ok.status, ok.generated), ("200", true));
+        let example: Value = serde_json::from_str(&ok.example).unwrap();
+        assert!(example.get("no").is_some() && example.get("parola").is_none());
+        assert!(ok.fields.iter().any(|field| field.name == "no"));
+        assert!(!bad.generated && bad.example.contains("tutar"));
+        assert_eq!(
+            (&*missing.description, &*missing.example),
+            ("Bulunamadı", "")
+        );
+        assert!(imported.notes.iter().any(|note| note.contains("etiket")));
+        // İstek örneği yanıttan etkilenmez.
+        let body = json_body(find(&imported.root, "Güncelle"));
+        assert!(body.get("no").is_none() && body.get("parola").is_some());
+    }
+
+    #[test]
+    fn swagger_2_docs_are_kept() {
+        let text = r##"{
+          "swagger": "2.0", "info": {"title": "Eski"}, "host": "h", "produces": ["application/json"],
+          "paths": {
+            "/a": {"post": {"parameters": [
+                {"in": "body", "name": "x", "description": "Kayıt", "schema": {"$ref": "#/definitions/A"}},
+                {"in": "query", "name": "n", "type": "integer", "description": "Sayı"}],
+              "responses": {
+                "200": {"description": "Oldu", "schema": {"$ref": "#/definitions/A"}, "examples": {"application/json": {"n": 7}}},
+                "204": {"description": "Boş"}}}},
+            "/f": {"post": {"parameters": [{"in": "formData", "name": "p", "type": "number", "required": true}]}},
+            "/bos": {"get": {}}
+          },
+          "definitions": {"A": {"type": "object", "properties": {"n": {"type": "integer"}}}}
+        }"##;
+        let imported = import(text, "");
+        let a = docs(&imported.root, "/a");
+        assert_eq!(a.body_description, "Kayıt");
+        assert_eq!(summary(&a.body), [("n", "integer", false)]);
+        assert_eq!(a.parameters[0].field.description, "Sayı");
+        assert_eq!(a.responses[0].media_type, "application/json");
+        assert!(!a.responses[0].generated && a.responses[0].example.contains('7'));
+        assert!(a.responses[1].media_type.is_empty());
+        let form = docs(&imported.root, "/f");
+        assert_eq!(summary(&form.body), [("p", "number", true)]);
+        let empty = imported.root.requests.iter().find(|r| r.name == "/bos");
+        assert!(empty.unwrap().docs.is_none());
+    }
+
     #[test]
     fn missing_server_is_reported() {
         let text = r#"{"openapi": "3.1.0", "paths": {"/": {"get": {}}}}"#;
@@ -946,8 +1349,12 @@ mod tests {
         schemas.insert("S20".into(), serde_json::json!({"type": "string"}));
         let body = serde_json::json!({"content": {"application/json": {"schema": {"$ref": "#/components/schemas/S0"}}}});
         let document = serde_json::json!({"openapi": "3.0.0", "components": {"schemas": schemas},
-            "paths": {"/": {"post": {"requestBody": body}}}});
+            "paths": {"/": {"post": {"requestBody": body.clone(), "responses": {"200": body}}}}});
         let imported = parse(&document.to_string(), None).unwrap();
         assert!(json_body(&imported.root.requests[0].spec).is_object());
+        let docs = imported.root.requests[0].docs.as_ref().unwrap();
+        assert_eq!(docs.body.len(), MAX_FIELDS);
+        assert_eq!(docs.responses[0].fields.len(), MAX_FIELDS);
+        assert!(docs.responses[0].example.len() <= MAX_EXAMPLE + 4);
     }
 }

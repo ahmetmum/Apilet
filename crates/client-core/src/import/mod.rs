@@ -14,6 +14,7 @@ use serde_json::Value;
 use ts_rs::TS;
 use url::Url;
 
+use crate::docs::RequestDocs;
 use crate::request::RequestSpec;
 use crate::template::{rename_references, rename_spec_references};
 use crate::{AppError, ErrorCode};
@@ -37,6 +38,8 @@ pub struct ImportedFolder {
 pub struct ImportedRequest {
     pub name: String,
     pub spec: RequestSpec,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub docs: Option<RequestDocs>,
 }
 
 #[derive(Serialize, Deserialize)]

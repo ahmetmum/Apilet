@@ -1,5 +1,6 @@
 //! `spec_json` biçimi: sırlar ayrılır, şifrelenip `secrets` tablosuna konur.
 
+use client_core::docs::RequestDocs;
 use client_core::language::text;
 use client_core::request::RequestSpec;
 use client_core::secrets::{restore_secrets, take_secrets};
@@ -147,6 +148,16 @@ pub(crate) fn delete_orphan_secrets(connection: &Connection) -> Result<(), Stora
         [],
     )?;
     Ok(())
+}
+
+pub(crate) fn encode_docs(docs: Option<&RequestDocs>) -> Result<Option<String>, StorageError> {
+    docs.map(|docs| serde_json::to_string(docs).map_err(invalid))
+        .transpose()
+}
+
+/// Belge yalnızca gösterim içindir; okunamıyorsa istek belgesiz açılır.
+pub(crate) fn decode_docs(json: Option<&str>) -> Option<RequestDocs> {
+    serde_json::from_str(json?).ok()
 }
 
 fn invalid(error: serde_json::Error) -> StorageError {

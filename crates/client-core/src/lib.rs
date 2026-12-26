@@ -2,6 +2,7 @@
 
 pub mod codegen;
 pub mod console;
+pub mod docs;
 pub mod environment;
 pub mod error;
 pub mod import;

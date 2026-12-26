@@ -27,8 +27,8 @@ impl Database {
         let tree = self.tree(workspace_id)?;
         let collection = tree.collections.iter().find(|item| item.id == id);
         let name = &collection.ok_or(StorageError::NotFound)?.name;
-        let mut specs = self.workspace_specs(workspace_id)?;
-        let root = export_level(&tree, &mut specs, name, id, None)?;
+        let mut requests = self.workspace_requests(workspace_id)?;
+        let root = export_level(&tree, &mut requests, name, id, None)?;
         let with_secrets = self.read(|connection| {
             collect(
                 connection,

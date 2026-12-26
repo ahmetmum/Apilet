@@ -3,6 +3,7 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use crate::docs::RequestDocs;
 use crate::request::RequestSpec;
 use crate::response::ResponseSummary;
 
@@ -80,6 +81,7 @@ pub struct SavedRequest {
     pub id: String,
     pub name: String,
     pub spec: RequestSpec,
+    pub docs: Option<RequestDocs>,
     /// Sırlar çözülemedi (ana anahtar değişmiş); alanlar boş geldi.
     pub secrets_lost: bool,
 }

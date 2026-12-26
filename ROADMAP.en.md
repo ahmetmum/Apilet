@@ -299,6 +299,8 @@ in the real application window.
 - [x] Search with `Ctrl+K`
 - [x] Exporting a single collection to a file without secrets and importing it back (added on request, 2026-12-25)
 - [x] Turning a request into C#, Java, Python and Node.js code (added on request, 2026-12-26)
+- [x] Docs tab: OpenAPI/Swagger descriptions, field types and example responses (added on request, 2026-12-26)
+- [x] Warning for values that do not fit the documented type (added on request, 2026-12-26)
 
 **Acceptance:**
 - A working collection is created from the `swagger.json` file of a real internal service.
@@ -325,6 +327,14 @@ in the real application window, and the Phase 5 memory and startup measurements 
   (such as an additional CA file in Java) is written as a comment at the top of the code.
 - The generated code was actually run for 14 sample requests (.NET 11, Java 23, Python 3.15,
   Node.js 26), and the requests that reached a local server were compared. Kerberos code was not tried.
+- The documentation is in the `docs_json` column of the request (migration 0002). It travels with the
+  collection file and the backup. It is read-only and Markdown is not rendered. At most 200 fields
+  per body and 64 KB of example per response are kept. Requests imported earlier have none.
+- For a response without a written example, one is generated from the schema and marked as such.
+- The type warning covers URL parameters, headers, form fields and JSON bodies; it does not block
+  sending. Values that are empty or contain a variable reference are not checked, nor are path parameters.
+- General descriptions of the document and its tags, and Postman descriptions, are not imported; this is reported.
+- The Docs tab was reviewed in a browser with sample data; it was not tried in the real application window.
 - `Ctrl+K` searches names, methods, addresses and folder paths in the open workspace.
 
 ### Interface language

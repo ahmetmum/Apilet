@@ -3,7 +3,10 @@ use rusqlite::{Connection, TransactionBehavior};
 use crate::StorageError;
 
 /// Sıra numarası şema sürümüdür. Yayınlanmış bir kayıt değiştirilmez, sona yenisi eklenir.
-pub(crate) const MIGRATIONS: &[&str] = &[include_str!("../migrations/0001_initial.sql")];
+pub(crate) const MIGRATIONS: &[&str] = &[
+    include_str!("../migrations/0001_initial.sql"),
+    include_str!("../migrations/0002_request_docs.sql"),
+];
 
 /// Eksik migration'ları tek transaction içinde uygular; hata olursa hiçbiri kalmaz.
 pub(crate) fn migrate(
@@ -64,6 +67,28 @@ mod tests {
         assert!(result.is_err());
         assert_eq!(version(&connection), 0);
         assert!(!connection.table_exists(None, "a").unwrap());
+    }
+
+    #[test]
+    fn requests_from_the_first_version_survive() {
+        let mut connection = Connection::open_in_memory().unwrap();
+        migrate(&mut connection, &MIGRATIONS[..1]).unwrap();
+        connection
+            .execute_batch(
+                "INSERT INTO workspaces (id, name) VALUES ('w', 'W');
+                 INSERT INTO collections (id, workspace_id, name) VALUES ('k', 'w', 'K');
+                 INSERT INTO requests (id, collection_id, name, method, url, spec_json,
+                                       created_at, updated_at)
+                 VALUES ('r', 'k', 'R', 'GET', 'http://h', '{}', 1, 1);",
+            )
+            .unwrap();
+        migrate(&mut connection, MIGRATIONS).unwrap();
+        let row: (String, Option<String>) = connection
+            .query_row("SELECT url, docs_json FROM requests", [], |row| {
+                Ok((row.get(0)?, row.get(1)?))
+            })
+            .unwrap();
+        assert_eq!(row, ("http://h".into(), None));
     }
 
     #[test]
